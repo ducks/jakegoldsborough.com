@@ -62,9 +62,6 @@ versioned JSON output, HTTP errors that don't dump private response bodies,
 mocked tests, and a Nix flake. There's also an API inventory for recording where
 an endpoint came from and whether we've actually verified it.
 
-That distinction matters. Finding a route in somebody's old client and getting
-a successful response from it today are two different things.
-
 The generated project starts with local information and credential-storage
 commands. It doesn't pretend to know how your service logs in. Storing a token
 isn't the same as authenticating, and a template isn't going to solve Mint's

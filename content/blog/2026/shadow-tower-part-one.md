@@ -1,7 +1,7 @@
 ---
 title: "Airports V2, Part 1: Can AI run air traffic control?"
 description: "A fictional radio controller became an airport simulation, complete with traced pavement, real taxiway data, and individual gates at PDX."
-date: 2026-11-26
+date: 2026-12-02
 taxonomies:
   tags:
     - ai
@@ -47,17 +47,10 @@ messages can be turned into speech and played through the browser.
 Hearing an AI controller talk to an AI pilot while a plane moved across the
 screen was pretty cool.
 
-Everything is fictional. Shadow Tower cannot transmit on aviation frequencies.
-The real aircraft have no idea my little controller exists, and they certainly
-aren't following its instructions.
-
-Which creates a problem if I want to find out whether those instructions are
-any good.
-
-The controller can tell a plane to turn, but the real plane keeps doing
-whatever its actual pilot was going to do. I can listen to a plausible
-conversation. I can't use the next position as evidence that my controller
-made a good decision.
+But... everything is fictional. The controller can tell a plane to turn, but
+the real plane keeps doing whatever its actual pilot was going to do. I can
+listen to a plausible conversation. I can't use the next position as evidence
+that my controller made a good decision.
 
 So I started building a simulation where the instructions could affect what
 happened next.
@@ -80,10 +73,10 @@ A little *positive rate* from the cockpit while the plane climbs is pretty neat.
 
 Then I started wondering whether the speed and altitude made sense together.
 That led to [OpenAP](https://github.com/junzis/openap), an open-source aircraft
-performance toolkit, and then to a partial Rust port called `openap-rs`.
+performance toolkit, and then to a partial Rust port called [`openap-rs`](https://github.com/ducks/openap-rs).
 Naturally, the airport project needed a second project.
 
-The port follows OpenAP's deterministic climb generator for the parts we need,
+The port follows OpenAP's deterministic climb generator for the parts I need,
 with output compared against the Python implementation for the A320, A321, and
 737-800. Shadow Tower projects the generated climb distance along the runway
 heading. The original scripted departure is still available too.
@@ -96,7 +89,7 @@ me was on the ground.
 A line representing a runway was enough when the plane appeared on it. Once I
 wanted the plane to taxi, I needed to know where the pavement actually was.
 
-We started with runway endpoint and width data, generated approximate pavement
+I started with runway endpoint and width data, generated approximate pavement
 polygons, and compared them with aerial imagery. That gets you a reasonable
 rectangle. It does not get you the curved connector between a taxiway and a
 runway.
@@ -104,27 +97,27 @@ runway.
 My next question was whether an agent could inspect an aerial image and trace
 that connector. Big slabs of pavement seemed like a reasonable place to start.
 
-We used a georeferenced aerial image of PDX and an FAA airport diagram. The
+I used a georeferenced aerial image of PDX and an FAA airport diagram. The
 image supplied the visible shape; the diagram supplied a reference for the
 name and layout. The first experiment focused on a short section of K1 leading
 toward runway 10L.
 
 The agent chose points in the image. A script converted those pixels into
 geographic coordinates and drew the proposed route back over the original
-image so we could inspect it.
+image so I could inspect it.
 
 The first trace followed the inside edge of the pavement too closely.
 
-That was visible in the overlay, so we corrected it and kept the scope small:
+That was visible in the overlay, so I corrected it and kept the scope small:
 one connector, a hold point, and a path onto the runway. The rejected trace is
-still saved beside the corrected one. It is part of how we got there.
+still saved beside the corrected one. It is part of how I got there.
 
 ![Aerial image of the K1 connector with the proposed taxi and runway-lineup paths drawn over the pavement](/images/2026/shadow-tower/k1-trace.png)
 
 *Cyan approaches the hold point. Orange continues onto the runway after the
 simulated clearance. This is an approximate trace, not operational guidance.*
 
-We also traced a partial pavement boundary and added a check that the planned
+I also traced a partial pavement boundary and added a check that the planned
 centerline stays within the pavement union. That catches a route cutting across
 a gap even when its endpoints are inside. It doesn't establish that an entire
 aircraft fits through a turn. That needs more work.
@@ -134,22 +127,22 @@ one imagery provider. The PDX download recipe is separate. I could see this
 becoming useful for other aerial features eventually, but airports are enough
 of a rabbit hole for now.
 
-## There was more public data than we thought
+## There was more public data than I thought
 
-I kept asking whether we really needed to create all this ourselves.
+I kept asking whether I really needed to create all this myself.
 
 Surely there was at least a list of taxiways somewhere. What about buildings?
-Could we show how the terminal connected to the apron?
+Could I show how the terminal connected to the apron?
 
 Earlier attempts to retrieve OpenStreetMap data through Overpass hadn't
 worked. A bounded request to the main OSM map API did.
 
 And there was a lot in it.
 
-Our extract contains 111 taxiway features, 35 taxilanes, 14 aprons, 53 gates,
+My extract contains 111 taxiway features, 35 taxilanes, 14 aprons, 53 gates,
 45 jet bridges, and six terminal features, along with other buildings and
 holding positions. Those are feature counts from a bounded extract, not a
-claim that we have a complete inventory of the airport.
+claim that I have a complete inventory of the airport.
 
 But suddenly the map had concourses. Zoom closer and there were individual
 gates. Little jet bridges reached out from the buildings, with parking-position
@@ -169,12 +162,12 @@ the bundle lives in the app, so the display doesn't need a live map service.
 The source is [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 under the ODbL.
 
-We replaced the separate airport and close-up views with ordinary pan and zoom.
+I replaced the separate airport and close-up views with ordinary pan and zoom.
 Then I noticed the radar circles staying centered while the airport moved
 underneath them. Those went away too. A scale bar and north indicator make
 more sense for the map this had become.
 
-Finally, I asked to hide our traced pavement patch because it looked bad
+Finally, I asked to hide the traced pavement patch because it looked bad
 against the new map. The geometry still exists for validation. It just doesn't
 need to be painted over everything.
 
@@ -189,7 +182,7 @@ A controller could ask where K1 connects, which runway a route crosses, or how
 to get from a particular gate to a hold point. I want those answers to come from
 the airport model.
 
-We haven't built that whole query and routing system yet. Lines that look
+I haven't built that whole query and routing system yet. Lines that look
 connected on a map still need checking. Missing segments, aircraft clearance,
 runway crossings, and occupancy all matter before I can call something a valid
 taxi route.
@@ -203,26 +196,60 @@ That is the division I want throughout the project. The model proposes an
 action. The simulation owns the state transition and records what happened.
 
 Shadow Tower is Rust with an Axum server, HTMX, and a Canvas map. The departure
-logic can run without the browser or a model, which lets us test things like
+logic can run without the browser or a model, which lets me test things like
 holding indefinitely until clearance is accepted, reserving the runway during
 lineup, and continuing into takeoff without teleporting the aircraft.
 
-Right now the traced demo starts on K1. It does not depart from one of those
-nice gates yet. Without a configured model, it reaches the hold point and
-stays there. The buildings and taxiways give us the reference data for the next
-step, but displaying them hasn't magically implemented airport operations.
+That first traced demo started on K1. It didn't depart from one of those nice
+gates yet. The buildings and taxiways gave me the reference data for the next
+step, but displaying them hadn't magically implemented airport operations.
 
-## Now I want to watch the whole trip
+## Now I can watch the whole trip
 
-The next thing I want is one flight starting at a gate, taxiing out, taking off,
-flying a loop, and coming back to land. One aircraft with enough shared state
-to follow it through the entire trip.
+The plane now starts at C12, pushes back, taxis to runway 10L, flies a fictional
+local circuit, lands, exits via A4, and taxis back to the stand. One flight
+identity and an event history through the whole trip.
+
+It needs separate permissions for pushback, taxi, takeoff, landing, and taxiing
+back in. The model supplies the controller decisions and pilot readbacks. The
+simulation checks them before allowing movement. The routes are assigned in
+advance; the model isn't inventing a taxi route or flying the aircraft's controls.
+
+And it's up at [shadowtower.dev](https://shadowtower.dev).
+
+Everyone watches the same airport. A fresh flight runs each hour using
+Particle-1, then the last completed flight replays between runs without more
+model calls. The page labels which one you're watching. It's transcripts only
+for now, so the pretend radio is something to read rather than listen to.
+
+The first public flight got all five clearances and made it back to C12.
+Watching that happen on the actual site was a little surreal. I know how the
+pieces fit together. It's still a computer asking another computer if it can
+leave the gate, and waiting until the answer checks out.
+
+## One plane becomes two
+
+The next question is what happens when somebody else wants the runway.
+
+I now have a separate two-flight experiment running without the browser or a
+model. It uses synthetic stands and simple movement timings. In the first
+scenario, one returning flight waits eight simulation ticks for its destination
+stand. The other then waits two ticks for the runway. Both eventually park.
+
+That waiting is the interesting part. A clearance can't quietly give two planes
+the same resource, and the runway stays reserved until the aircraft finishes
+its exit. The experiment records accepted clearances and blocked requests, so
+I can replay the decisions and check the result.
+
+Those two planes aren't on the public map yet. This is the deterministic
+baseline for getting them there, before adding model decisions to a situation
+where the planes can actually get in each other's way.
 
 Eventually I'd like to simulate a day of traffic and compare different ways of
 coordinating it: one controller, several agents, deterministic rules, or some
 combination. There is a lot between here and there.
 
-For now, I keep zooming into the terminal.
+For now, I keep watching the plane come home.
 
 This is the kind of project I would have struggled to get this far with a year
 or so ago. There are too many unfamiliar pieces to hold in my head at once:
@@ -234,4 +261,4 @@ I wrote before about [building things because the idea is fun](/blog/2026/softwa
 This is very much one of those projects.
 
 I wanted to hear a pretend controller talk to a pretend pilot. Now I'm looking
-at gate C12 and wondering how to get a plane out of it.
+at gate C12 and wondering who gets to use it next.

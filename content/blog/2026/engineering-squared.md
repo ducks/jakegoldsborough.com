@@ -1,6 +1,6 @@
 ---
 title: "Engineering²"
-date: 2026-11-27
+date: 2026-12-03
 description: "What happens when we start treating the engineering process itself as a system worth engineering?"
 taxonomies:
   tags:
@@ -66,7 +66,10 @@ I haven't really written code by hand this year.
 Woof. There it is. That's a spicy meatball.
 
 I'm sure that statement alone is enough to get me disqualified from a handful of
-software engineering jobs. But I also find the distinction increasingly strange.
+software engineering jobs. Though, as we're seeing more and more, that would also
+qualify me for certain jobs.
+
+But I do find the distinction increasingly strange.
 
 We don't expect someone operating a bulldozer to demonstrate their proficiency
 with a shovel before we let them move dirt. I don't manufacture the processors
@@ -220,7 +223,7 @@ Open source engineering methodology. Neat.
 
 I don't know what the software engineering profession looks like in five or ten
 years. Hell, I wouldn't have predicted where we are a year ago so what do I
-know. I'm not particularly convinced anyone else does either.
+know? I'm not particularly convinced anyone else does either.
 
 I do know that I haven't run out of engineering problems since I stopped
 manually typing most of my code. If anything, I've found an entirely new category

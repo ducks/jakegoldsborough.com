@@ -1,5 +1,5 @@
 ---
-title: "Hawk TUI: Put Some Spit on the Crate"
+title: "Hawk TUI: Flying Too Close to the Sun on Wings Made of Spit"
 date: 2026-12-04
 description: "I extracted some shared Rust TUI components, gave the crate a stupid name, and got bonked by crates.io."
 taxonomies:

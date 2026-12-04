@@ -2,6 +2,12 @@
 title: "Building Slumprutt: A Random Route Generator in Under an Hour"
 date: 2025-10-16
 description: "Built a complete random route generator app with TypeScript, Svelte, and OSRM to find new walking and cycling routes in my neighborhood."
+taxonomies:
+  tags:
+    - typescript
+    - svelte
+    - tools
+    - oss
 ---
 
 I've wanted a random route generator for awhile now. My problem is I walk

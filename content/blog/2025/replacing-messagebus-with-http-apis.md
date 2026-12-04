@@ -5,6 +5,12 @@ date: 2025-10-27
 description: "Converting postgres-manager from fire-and-forget MessageBus to
 synchronous HTTP APIs to eliminate message replay issues and gain operational
 visibility."
+taxonomies:
+  tags:
+    - discourse
+    - ruby
+    - APIs
+    - infrastructure
 ---
 
 We're converting one of our infrastructure services from MessageBus pub/sub to

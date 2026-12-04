@@ -4,6 +4,11 @@ date: '2025-07-21'
 description: Celebrating the start of a new role at Discourse as a software engineer
   on the infrastructure team, working on open source software with an async, remote-first
   company.
+taxonomies:
+  tags:
+    - discourse
+    - work
+    - oss
 ---
 
 Today I am joining [Discourse](https://discourse.org) as a software engineer on

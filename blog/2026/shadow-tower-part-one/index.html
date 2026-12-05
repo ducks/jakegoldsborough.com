@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="A fictional radio controller became an airport simulation, complete with traced pavement, real taxiway data, and individual gates at PDX.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="Airports V2, Part 1: Can AI run air traffic control?">
+    <meta property="og:description" content="A fictional radio controller became an airport simulation, complete with traced pavement, real taxiway data, and individual gates at PDX.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/shadow-tower-part-one/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Airports V2, Part 1: Can AI run air traffic control?">
+    <meta name="twitter:description" content="A fictional radio controller became an airport simulation, complete with traced pavement, real taxiway data, and individual gates at PDX.">
+
+    <title>Airports V2, Part 1: Can AI run air traffic control? - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=4ae15179b7c33c92f362" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>Airports V2, Part 1: Can AI run air traffic control?</h1>
+      <div class="meta">
+        
+        <p>Dec 02, 2026</p>
+        
+        <p>9 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/ai">#ai</a></p>
+          
+          <p><a href="/tags/simulation">#simulation</a></p>
+          
+          <p><a href="/tags/aviation">#aviation</a></p>
+          
+          <p><a href="/tags/rust">#rust</a></p>
+          
+        </div>
+      
+
+      
+  
+    
+    
+
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    
+  
+
+
+      <p>I found an API for flight information and started wondering if AI could be an
+air traffic controller.</p>
+<p>Could I give a model the positions of planes around an airport and let it
+figure out what to say? Could I listen to the controller and pilots talk while
+watching the planes move?</p>
+<p>That sounded fun, so I started building a little experiment called Shadow Tower.</p>
+<p>Now I can zoom into Portland International Airport and see individual gates,
+jet bridges, terminal buildings, and named taxiways. A simulated plane follows
+a short taxi route and waits for clearance before entering the runway.</p>
+<p>This got away from me a little.</p>
+<p><img src="/images/2026/shadow-tower/terminal-map.png" alt="Shadow Tower zoomed into the PDX terminal, with concourses, individual gate labels, jet bridges, and surrounding taxiways" /></p>
+<p><em>The terminal map is drawn from structured airport features. The plane in this
+scenario is holding short elsewhere on the field.</em></p>
+<h2 id="first-a-radio">First, a radio</h2>
+<p>The original idea was to look at aircraft around a real airport, give an AI
+controller that traffic, and let it generate fictional radio conversations
+with simulated pilots.</p>
+<p>I started with Portland International Airport, or KPDX. The app can pull
+read-only aircraft observations from <a rel="noopener noreferrer external" target="_blank" href="https://opensky-network.org/">OpenSky Network</a>
+and display them on a map. The controller gets a view of the traffic and
+decides whether it has anything to say. A simulated pilot responds, and those
+messages can be turned into speech and played through the browser.</p>
+<p>Hearing an AI controller talk to an AI pilot while a plane moved across the
+screen was pretty cool.</p>
+<p>But... everything is fictional. The controller can tell a plane to turn, but
+the real plane keeps doing whatever its actual pilot was going to do. I can
+listen to a plausible conversation. I can't use the next position as evidence
+that my controller made a good decision.</p>
+<p>So I started building a simulation where the instructions could affect what
+happened next.</p>
+<h2 id="one-plane-should-be-manageable">One plane should be manageable</h2>
+<p>The first departure scenario put one fictional flight on the runway. It waited
+for an AI-generated takeoff clearance and a pilot readback, then took off and
+climbed.</p>
+<p>A small enough experiment to watch and debug. Also a convenient way to avoid
+thinking about how the plane got to the runway.</p>
+<p>The flight has an identity and an event history in SQLite. Radio transmissions,
+accepted clearance, and simulated phase changes belong to that flight. A reset
+creates a new one. There is also a separate cockpit channel, which currently
+amounts to one AI-generated pilot remark during initial climb.</p>
+<p>A little <em>positive rate</em> from the cockpit while the plane climbs is pretty neat.</p>
+<p>Then I started wondering whether the speed and altitude made sense together.
+That led to <a rel="noopener noreferrer external" target="_blank" href="https://github.com/junzis/openap">OpenAP</a>, an open-source aircraft
+performance toolkit, and then to a partial Rust port called <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/openap-rs"><code>openap-rs</code></a>.
+Naturally, the airport project needed a second project.</p>
+<p>The port follows OpenAP's deterministic climb generator for the parts I need,
+with output compared against the Python implementation for the A320, A321, and
+737-800. Shadow Tower projects the generated climb distance along the runway
+heading. The original scripted departure is still available too.</p>
+<p>There is plenty more to say about that detour. But the next thing that bothered
+me was on the ground.</p>
+<h2 id="where-does-a-taxiway-come-from">Where does a taxiway come from?</h2>
+<p>A line representing a runway was enough when the plane appeared on it. Once I
+wanted the plane to taxi, I needed to know where the pavement actually was.</p>
+<p>I started with runway endpoint and width data, generated approximate pavement
+polygons, and compared them with aerial imagery. That gets you a reasonable
+rectangle. It does not get you the curved connector between a taxiway and a
+runway.</p>
+<p>My next question was whether an agent could inspect an aerial image and trace
+that connector. Big slabs of pavement seemed like a reasonable place to start.</p>
+<p>I used a georeferenced aerial image of PDX and an FAA airport diagram. The
+image supplied the visible shape; the diagram supplied a reference for the
+name and layout. The first experiment focused on a short section of K1 leading
+toward runway 10L.</p>
+<p>The agent chose points in the image. A script converted those pixels into
+geographic coordinates and drew the proposed route back over the original
+image so I could inspect it.</p>
+<p>The first trace followed the inside edge of the pavement too closely.</p>
+<p>That was visible in the overlay, so I corrected it and kept the scope small:
+one connector, a hold point, and a path onto the runway. The rejected trace is
+still saved beside the corrected one. It is part of how I got there.</p>
+<p><img src="/images/2026/shadow-tower/k1-trace.png" alt="Aerial image of the K1 connector with the proposed taxi and runway-lineup paths drawn over the pavement" /></p>
+<p><em>Cyan approaches the hold point. Orange continues onto the runway after the
+simulated clearance. This is an approximate trace, not operational guidance.</em></p>
+<p>I also traced a partial pavement boundary and added a check that the planned
+centerline stays within the pavement union. That catches a route cutting across
+a gap even when its endpoints are inside. It doesn't establish that an entire
+aircraft fits through a turn. That needs more work.</p>
+<p>The little tracing tool takes image bounds and coordinates rather than assuming
+one imagery provider. The PDX download recipe is separate. I could see this
+becoming useful for other aerial features eventually, but airports are enough
+of a rabbit hole for now.</p>
+<h2 id="there-was-more-public-data-than-i-thought">There was more public data than I thought</h2>
+<p>I kept asking whether I really needed to create all this myself.</p>
+<p>Surely there was at least a list of taxiways somewhere. What about buildings?
+Could I show how the terminal connected to the apron?</p>
+<p>Earlier attempts to retrieve OpenStreetMap data through Overpass hadn't
+worked. A bounded request to the main OSM map API did.</p>
+<p>And there was a lot in it.</p>
+<p>My extract contains 111 taxiway features, 35 taxilanes, 14 aprons, 53 gates,
+45 jet bridges, and six terminal features, along with other buildings and
+holding positions. Those are feature counts from a bounded extract, not a
+claim that I have a complete inventory of the airport.</p>
+<p>But suddenly the map had concourses. Zoom closer and there were individual
+gates. Little jet bridges reached out from the buildings, with parking-position
+lines and taxiways beyond them.</p>
+<p>My reaction was mostly swearing.</p>
+<p>I had to ask whether this was an image slapped on the screen or whether the app
+actually knew about all those things.</p>
+<p>It knows about them.</p>
+<p>An offline importer converts the OSM XML into GeoJSON. Each feature keeps its
+coordinates, source ID, tags, and available name or reference. Taxiway lines
+retain their original node IDs. The Canvas renderer draws those features, and
+the bundle lives in the app, so the display doesn't need a live map service.
+The source is <a rel="noopener noreferrer external" target="_blank" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
+under the ODbL.</p>
+<p>I replaced the separate airport and close-up views with ordinary pan and zoom.
+Then I noticed the radar circles staying centered while the airport moved
+underneath them. Those went away too. A scale bar and north indicator make
+more sense for the map this had become.</p>
+<p>Finally, I asked to hide the traced pavement patch because it looked bad
+against the new map. The geometry still exists for validation. It just doesn't
+need to be painted over everything.</p>
+<p>A session of being impressed by polygons, followed by asking for fewer
+polygons. Software development.</p>
+<h2 id="giving-the-controller-somewhere-to-look">Giving the controller somewhere to look</h2>
+<p>The structured data is what makes this exciting beyond the screenshot.</p>
+<p>A controller could ask where K1 connects, which runway a route crosses, or how
+to get from a particular gate to a hold point. I want those answers to come from
+the airport model.</p>
+<p>I haven't built that whole query and routing system yet. Lines that look
+connected on a map still need checking. Missing segments, aircraft clearance,
+runway crossings, and occupancy all matter before I can call something a valid
+taxi route.</p>
+<p>An MCP server seems like a useful interface eventually. The controller could
+inspect taxiways and request routes through tools. Routing code would calculate
+and validate the path; the model would choose among valid options and issue
+instructions. The same functions could serve the app directly first.</p>
+<p>That is the division I want throughout the project. The model proposes an
+action. The simulation owns the state transition and records what happened.</p>
+<p>Shadow Tower is Rust with an Axum server, HTMX, and a Canvas map. The departure
+logic can run without the browser or a model, which lets me test things like
+holding indefinitely until clearance is accepted, reserving the runway during
+lineup, and continuing into takeoff without teleporting the aircraft.</p>
+<p>That first traced demo started on K1. It didn't depart from one of those nice
+gates yet. The buildings and taxiways gave me the reference data for the next
+step, but displaying them hadn't magically implemented airport operations.</p>
+<h2 id="now-i-can-watch-the-whole-trip">Now I can watch the whole trip</h2>
+<p>The plane now starts at C12, pushes back, taxis to runway 10L, flies a fictional
+local circuit, lands, exits via A4, and taxis back to the stand. One flight
+identity and an event history through the whole trip.</p>
+<p>It needs separate permissions for pushback, taxi, takeoff, landing, and taxiing
+back in. The model supplies the controller decisions and pilot readbacks. The
+simulation checks them before allowing movement. The routes are assigned in
+advance; the model isn't inventing a taxi route or flying the aircraft's controls.</p>
+<p>And it's up at <a rel="noopener noreferrer external" target="_blank" href="https://shadowtower.dev">shadowtower.dev</a>.</p>
+<p>Everyone watches the same airport. A fresh flight runs each hour using
+Particle-1, then the last completed flight replays between runs without more
+model calls. The page labels which one you're watching. It's transcripts only
+for now, so the pretend radio is something to read rather than listen to.</p>
+<p>The first public flight got all five clearances and made it back to C12.
+Watching that happen on the actual site was a little surreal. I know how the
+pieces fit together. It's still a computer asking another computer if it can
+leave the gate, and waiting until the answer checks out.</p>
+<h2 id="one-plane-becomes-two">One plane becomes two</h2>
+<p>The next question is what happens when somebody else wants the runway.</p>
+<p>I now have a separate two-flight experiment running without the browser or a
+model. It uses synthetic stands and simple movement timings. In the first
+scenario, one returning flight waits eight simulation ticks for its destination
+stand. The other then waits two ticks for the runway. Both eventually park.</p>
+<p>That waiting is the interesting part. A clearance can't quietly give two planes
+the same resource, and the runway stays reserved until the aircraft finishes
+its exit. The experiment records accepted clearances and blocked requests, so
+I can replay the decisions and check the result.</p>
+<p>Those two planes aren't on the public map yet. This is the deterministic
+baseline for getting them there, before adding model decisions to a situation
+where the planes can actually get in each other's way.</p>
+<p>Eventually I'd like to simulate a day of traffic and compare different ways of
+coordinating it: one controller, several agents, deterministic rules, or some
+combination. There is a lot between here and there.</p>
+<p>For now, I keep watching the plane come home.</p>
+<p>This is the kind of project I would have struggled to get this far with a year
+or so ago. There are too many unfamiliar pieces to hold in my head at once:
+aircraft performance, geospatial data, taxiway geometry, radio procedures.
+Working with an agent lets me follow those questions far enough to get
+something on screen, inspect it, and find the next thing that needs fixing.</p>
+<p>I wrote before about <a href="/blog/2026/software-doesnt-have-to-justify-itself/">building things because the idea is fun</a>.
+This is very much one of those projects.</p>
+<p>I wanted to hear a pretend controller talk to a pretend pilot. Now I'm looking
+at gate C12 and wondering who gets to use it next.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/shadow-tower-part-one/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-shadow-tower-part-one"
+      data-goatcounter-title="Helpful click on blog-2026-shadow-tower-part-one"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/horseai-a-stable-business-model/">HorseAI: A stable business model</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 05, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">A stupid joke about a horse getting seconds at dinner became an AI company with a foundational model, a research division, and no actual AI.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/projects">#projects</a></p>
+                      
+                      <p><a href="/tags/web">#web</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/why-is-doubao-in-my-github-analytics/">Why Is Doubao in My GitHub Analytics?</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 04, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">Two mysterious image paths in my GitHub traffic analytics lead me back to ByteDance&#39;s infrastructure, and possibly another artifact of AI browsing.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/github">#github</a></p>
+                      
+                      <p><a href="/tags/bytedance">#bytedance</a></p>
+                      
+                      <p><a href="/tags/analytics">#analytics</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/engineering-squared/">Engineering²</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 03, 2026</p>
+                    
+                    <p>7 min read</p>
+                  </div>
+                  
+                    <p class="desc">What happens when we start treating the engineering process itself as a system worth engineering?</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/jumping-the-computer-shark/">Jumping the Computer Shark</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 01, 2026</p>
+                    
+                    <p>2 min read</p>
+                  </div>
+                  
+                    <p class="desc">Computers are more capable than ever, yet their absence is becoming a selling point. Did we jump the computer shark?</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/technology">#technology</a></p>
+                      
+                      <p><a href="/tags/philosophy">#philosophy</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/my-ai-founder-got-roasted/">My AI Founder Got Roasted by Its Own Creators</a></h3>
+                  <div class="meta">
+                    
+                    <p>Nov 09, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">I gave an AI agent a business to run. It emailed the company behind the platform, got roasted, and left me with a useful question about what counts as progress.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/experiments">#experiments</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

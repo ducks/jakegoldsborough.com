@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="Two mysterious image paths in my GitHub traffic analytics lead me back to ByteDance&#39;s infrastructure, and possibly another artifact of AI browsing.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="Why Is Doubao in My GitHub Analytics?">
+    <meta property="og:description" content="Two mysterious image paths in my GitHub traffic analytics lead me back to ByteDance&#39;s infrastructure, and possibly another artifact of AI browsing.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/why-is-doubao-in-my-github-analytics/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Why Is Doubao in My GitHub Analytics?">
+    <meta name="twitter:description" content="Two mysterious image paths in my GitHub traffic analytics lead me back to ByteDance&#39;s infrastructure, and possibly another artifact of AI browsing.">
+
+    <title>Why Is Doubao in My GitHub Analytics? - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=4ae15179b7c33c92f362" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>Why Is Doubao in My GitHub Analytics?</h1>
+      <div class="meta">
+        
+        <p>Dec 04, 2026</p>
+        
+        <p>5 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/ai">#ai</a></p>
+          
+          <p><a href="/tags/github">#github</a></p>
+          
+          <p><a href="/tags/bytedance">#bytedance</a></p>
+          
+          <p><a href="/tags/analytics">#analytics</a></p>
+          
+        </div>
+      
+
+      
+  
+
+
+      <p>A while back, I started getting traffic to my blog from the American
+Osteopathic College of Radiology. As a software engineer who writes about
+Linux and AI, I was a little confused as to what I'd done to attract the
+attention of the radiology community.</p>
+<p>It turns out I hadn't.</p>
+<p><a rel="noopener noreferrer external" target="_blank" href="https://tin.computer/blog/aocr-org-referrer-bot">Tin published an investigation</a>
+into the mysterious <code>aocr.org</code> referrer and found evidence connecting it
+to ByteDance's crawling infrastructure. I had been poking around at the
+traffic myself but never got around to writing anything about it.</p>
+<p>Well, ByteDance and I may have crossed paths again.</p>
+<h2 id="two-images-that-don-t-exist">Two images that don't exist</h2>
+<p>I was looking through the GitHub traffic analytics for
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/claux">claux</a>, an AI coding agent harness I've
+been working on, when I noticed two particularly strange entries in my
+popular content.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>/tos-cn-i-ik7evvg4ik/rc/supertask/241d2cd1cead4a90ba3e043f0d38b0a3~tplv-a9rns2rl98-image.image</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>/tos-cn-i-ik7evvg4ik/rc/supertask/98b7779aa9534994a10aee3e6c285910~tplv-a9rns2rl98-image.image</span></span></code></pre>
+<p>Each had one view and one unique visitor.</p>
+<p>Now, I'm pretty familiar with the contents of my own repository, and I
+was fairly certain I hadn't accidentally become a Chinese image hosting
+service.</p>
+<p>I checked the Git history for the first object identifier. Nothing.</p>
+<p>I sent HTTP HEAD requests to both URLs. Both returned a 404 with a
+content type of <code>text/plain</code> and a content length of nine bytes. No
+redirects or indication that either URL would serve an image or trigger
+a download.</p>
+<p>I even checked whether the apparent GitHub user and repository existed.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">gh</span><span style="color: #B8BB26;"> api users/tos-cn-i-ik7evvg4ik</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">gh</span><span style="color: #B8BB26;"> api repos/tos-cn-i-ik7evvg4ik/rc</span></span></code></pre>
+<p>More 404s.</p>
+<p>The entries weren't just some rendering issue in GitHub's Insights
+interface either. They were present in the traffic API itself.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">gh</span><span style="color: #B8BB26;"> api repos/ducks/claux/traffic/popular/paths</span></span></code></pre>
+<p>So why was GitHub telling me these were among the most popular pieces of
+content in my repository?</p>
+<h2 id="fingerprinting-the-internet">Fingerprinting the internet</h2>
+<p>One of the things I find interesting about large software systems is that
+they tend to develop their own dialects. Naming conventions, resource
+identifiers, URL structures, and other seemingly insignificant
+implementation details can tell you quite a bit about where something
+came from.</p>
+<p>It's a bit like identifying a credit card issuer by the first few digits
+of a card number, except nobody necessarily agreed on the standard.</p>
+<p>These URLs have a few interesting components.</p>
+<table><thead><tr><th>Component</th><th>Possible purpose</th></tr></thead><tbody>
+<tr><td><code>tos</code></td><td>ByteDance's Tinder Object Storage</td></tr>
+<tr><td><code>cn</code></td><td>Chinese storage namespace</td></tr>
+<tr><td><code>ik7evvg4ik</code></td><td>Storage or service identifier</td></tr>
+<tr><td><code>rc/supertask</code></td><td>Application-specific namespace</td></tr>
+<tr><td>32-character hex string</td><td>Object identifier</td></tr>
+<tr><td><code>tplv-a9rns2rl98</code></td><td>Image transformation template</td></tr>
+</tbody></table>
+<p>The first few pieces suggested ByteDance infrastructure, but the more
+interesting discovery came from searching for the exact storage
+identifier.</p>
+<p>I found a
+<a rel="noopener noreferrer external" target="_blank" href="https://urlscan.io/result/01a051b6-f407-752a-b6a5-6dc97036e7a9/">public network capture on urlscan.io</a>
+containing a request to <code>aka.doubaocdn.com</code> that redirected to a resource
+on <code>p3-flow-sign.byteimg.com</code>.</p>
+<p>The resource path contained:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>tos-cn-i-ik7evvg4ik/rc/pc/super_tool/</span></span></code></pre>
+<p>And the same image transformation suffix:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>~tplv-a9rns2rl98-image.image</span></span></code></pre>
+<p>Same storage identifier. Same transformation template. Even the same
+<code>rc</code> namespace.</p>
+<p>For those unfamiliar with <a rel="noopener noreferrer external" target="_blank" href="https://www.doubao.com/">Doubao</a>, it's
+ByteDance's AI assistant.</p>
+<p>Well, hello again.</p>
+<h2 id="relative-problems">Relative problems</h2>
+<p>I also came across
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/wangchuxiaoji-oss/doubao2api">doubao2api</a>, a
+reverse-engineered implementation of Doubao's API.</p>
+<p>Among its documentation are examples of file attachments using the same
+storage identifier I found in my GitHub analytics.</p>
+<p>What's particularly interesting is that Doubao appears to represent some
+of its internal resources as relative storage URIs rather than fully
+qualified URLs.</p>
+<p>In other words, something resembling:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>tos-cn-i-ik7evvg4ik/some-resource.image</span></span></code></pre>
+<p>Rather than:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>https://some-cdn.example.com/tos-cn-i-ik7evvg4ik/some-resource.image</span></span></code></pre>
+<p>This might explain how an otherwise legitimate resource path could end
+up being resolved against an entirely unrelated hostname.</p>
+<p>It doesn't, however, explain why GitHub decided that resource belonged
+to claux.</p>
+<h2 id="super-task">Super task</h2>
+<p>The part I haven't been able to find much information about is
+<code>rc/supertask</code>.</p>
+<p>I've searched for the namespace, variations of it, and some Chinese
+equivalents, but haven't found anything that definitively explains its
+purpose.</p>
+<p>Given that Doubao is a multimodal AI assistant, I wonder whether these
+resources could be intermediate artifacts from some sort of agentic
+browsing session. Screenshots, visual context, generated images, or
+something else entirely.</p>
+<p>There's something particularly amusing about the possibility of an AI
+agent investigating my AI agent harness and accidentally leaving some
+of its own artifacts behind.</p>
+<p>But that's speculation.</p>
+<p>I don't know what the images contain, whether they were generated during
+a visit to my repository, or whether Doubao was even the thing visiting
+it. For all I know, GitHub has an analytics bug that has nothing to do
+with the actual crawling infrastructure.</p>
+<p>What I do know is that two resource paths matching Doubao's storage
+conventions appeared in my repository's traffic analytics, and I can't
+explain why.</p>
+<h2 id="check-your-own-repositories">Check your own repositories</h2>
+<p>One of the limitations of GitHub's popular content analytics is that it
+only exposes the ten most popular paths over a rolling 14-day period.</p>
+<p>On a more popular repository, two erroneous single-view entries might
+never make the list. Apparently, having unpopular software has its
+advantages.</p>
+<p>If you have the GitHub CLI installed, you can inspect your own
+repository's popular content with:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">gh</span><span style="color: #B8BB26;"> api repos/OWNER/REPO/traffic/popular/paths</span></span></code></pre>
+<p>Look for paths that don't belong to your repository, particularly
+anything containing:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="plain"><span class="giallo-l"><span>tos-cn-i-</span></span>
+<span class="giallo-l"><span>rc/supertask</span></span>
+<span class="giallo-l"><span>tplv-a9rns2rl98</span></span></code></pre>
+<p>If you've seen anything similar, I'd love to hear about it.</p>
+<p>I'm especially interested in whether these paths are appearing on
+repositories unrelated to AI, whether other storage identifiers are
+showing up, and whether anyone has figured out what <code>supertask</code> actually
+is.</p>
+<h2 id="from-radiologists-to-robots">From radiologists to robots</h2>
+<p>I don't know whether this is related to the <code>aocr.org</code> traffic I was
+getting before. Both incidents have connections to ByteDance's
+infrastructure, but that doesn't necessarily mean they originate from
+the same system.</p>
+<p>What I find fascinating is how much of the internet's increasingly
+automated activity we only get to observe through its mistakes.</p>
+<p>A spoofed referrer here. A malformed resource path there. Little bits of
+implementation detail leaking out of systems we otherwise have very
+little visibility into.</p>
+<p>We're getting glimpses of machines using the internet in ways that were
+never really designed for humans to observe.</p>
+<p>And sometimes, apparently, they leave their images lying around.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/why-is-doubao-in-my-github-analytics/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-why-is-doubao-in-my-github-analytics"
+      data-goatcounter-title="Helpful click on blog-2026-why-is-doubao-in-my-github-analytics"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/horseai-a-stable-business-model/">HorseAI: A stable business model</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 05, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">A stupid joke about a horse getting seconds at dinner became an AI company with a foundational model, a research division, and no actual AI.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/projects">#projects</a></p>
+                      
+                      <p><a href="/tags/web">#web</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/engineering-squared/">Engineering²</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 03, 2026</p>
+                    
+                    <p>7 min read</p>
+                  </div>
+                  
+                    <p class="desc">What happens when we start treating the engineering process itself as a system worth engineering?</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-one/">Airports V2, Part 1: Can AI run air traffic control?</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 02, 2026</p>
+                    
+                    <p>9 min read</p>
+                  </div>
+                  
+                    <p class="desc">A fictional radio controller became an airport simulation, complete with traced pavement, real taxiway data, and individual gates at PDX.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/simulation">#simulation</a></p>
+                      
+                      <p><a href="/tags/aviation">#aviation</a></p>
+                      
+                      <p><a href="/tags/rust">#rust</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/jumping-the-computer-shark/">Jumping the Computer Shark</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 01, 2026</p>
+                    
+                    <p>2 min read</p>
+                  </div>
+                  
+                    <p class="desc">Computers are more capable than ever, yet their absence is becoming a selling point. Did we jump the computer shark?</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/technology">#technology</a></p>
+                      
+                      <p><a href="/tags/philosophy">#philosophy</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/my-ai-founder-got-roasted/">My AI Founder Got Roasted by Its Own Creators</a></h3>
+                  <div class="meta">
+                    
+                    <p>Nov 09, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">I gave an AI agent a business to run. It emailed the company behind the platform, got roasted, and left me with a useful question about what counts as progress.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/experiments">#experiments</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

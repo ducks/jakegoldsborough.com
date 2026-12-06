@@ -12,7 +12,9 @@ extra:
   advent:
     year: 2026
     day: 2
-  series: "Airports V2"
+  series:
+    - "Airports V2"
+    - "I can't believe it's not engineering! 24 days of Jake"
 ---
 
 I found an API for flight information and started wondering if AI could be an

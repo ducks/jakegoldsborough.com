@@ -1,27 +1,40 @@
 {% component navigation(page) %}
   {% if page.extra and page.extra.series %}
+    {% if page.extra.series is string %}
+      {% set series_names = [page.extra.series] %}
+    {% else %}
+      {% set series_names = page.extra.series %}
+    {% endif %}
+    <div class="post-series-stack">
+    <h2 class="post-series-label">Series</h2>
+    {% for series_name in series_names %}
     {% set_global series_pages = [] %}
     {% set blog = get_section(path="blog/_index.md") %}
 
     {% for subsection_path in blog.subsections %}
       {% set subsection = get_section(path=subsection_path) %}
       {% for candidate in subsection.pages %}
-        {% if candidate.extra and candidate.extra.series == page.extra.series %}
+        {% if not candidate.draft and candidate.extra and candidate.extra.series %}
+          {% if candidate.extra.series is string %}
+            {% set belongs = candidate.extra.series == series_name %}
+          {% else %}
+            {% set belongs = series_name in candidate.extra.series %}
+          {% endif %}
+          {% if belongs %}
           {% set_global series_pages = [...series_pages, candidate] %}
+          {% endif %}
         {% endif %}
       {% endfor %}
     {% endfor %}
 
-    {% if series_pages | length > 1 %}
+    {% if series_pages | length > 0 %}
       {% set series_pages = series_pages | sort(attribute="date") %}
-      <aside class="post-series" aria-label="{{ page.extra.series }} series">
-        <div class="post-series-header">
-          <span class="post-series-label">Series</span>
-          <div class="post-series-heading">
-            <strong>{{ page.extra.series }}</strong>
-            <span class="post-series-count">{{ series_pages | length }} posts</span>
-          </div>
-        </div>
+      <aside class="post-series" aria-label="{{ series_name }} series">
+        <details>
+          <summary>
+            <strong>{{ series_name }}</strong>
+            <span class="post-series-count">{{ series_pages | length }} {% if series_pages | length == 1 %}post{% else %}posts{% endif %}</span>
+          </summary>
         <ol>
           {% for series_page in series_pages %}
             <li{% if series_page.permalink == page.permalink %} class="current" aria-current="page"{% endif %}>
@@ -32,9 +45,6 @@
                 {% else %}
                   <a href="{{ series_page.permalink }}">{{ series_page.title }}</a>
                 {% endif %}
-                {% if series_page.description %}
-                  <span class="post-series-description">{{ series_page.description }}</span>
-                {% endif %}
               </div>
               {% if series_page.permalink == page.permalink %}
                 <span class="post-series-current-label">current</span>
@@ -42,7 +52,10 @@
             </li>
           {% endfor %}
         </ol>
+        </details>
       </aside>
     {% endif %}
+    {% endfor %}
+    </div>
   {% endif %}
 {% endcomponent navigation %}

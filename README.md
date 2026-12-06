@@ -35,3 +35,17 @@ and checks all 24 doors, draft privacy, validation, and the vendored component
 hashes. The self-hosted Advent of Anything source, license, and pinned provenance
 are under `static/vendor/advent-of-anything/`; the site theme is in
 `static/css/advent.css`.
+
+## Series and action buttons
+
+`extra.series` accepts either a single name or a YAML list of names. Each series
+renders a stacked, collapsed-by-default section with a compact title-only list
+and the current article highlighted. Advent entries
+use both their day metadata and Advent series membership; an article can retain
+another project series too.
+
+Use `<a class="button" href="…">` for prominent navigation and
+`<button class="button" type="button">` for actions. The shared styling lives in
+`static/css/buttons.css` and includes hover, keyboard focus and disabled-button
+states. Keep topic links inside `.tags`; calendar navigation uses its own
+`.advent-navigation` layout and the shared button class.

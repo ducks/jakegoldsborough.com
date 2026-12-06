@@ -4,6 +4,8 @@ from datetime import date
 import hashlib
 from html.parser import HTMLParser
 import json
+import re
+from html import unescape
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,6 +60,27 @@ with tempfile.TemporaryDirectory(prefix="advent-build-") as temp:
     require("doubao" not in html.lower() and "jumping-the-computer-shark" not in html, "Unrelated December post included")
     require("Airports V2" in (output / "blog/2026/shadow-tower-part-one/index.html").read_text(), "Independent series lost")
     require("advent-calendar" in (output / "blog/2026/index.html").read_text(), "Year archive lacks calendar link")
+
+    advent_series = "I can't believe it's not engineering! 24 days of Jake series"
+    for slug in ["advent-of-jake", "shadow-tower-part-one", "engineering-squared",
+                 "rip-hawk-tui", "horseai-a-stable-business-model", "advent-of-anything"]:
+        article = (output / f"blog/2026/{slug}/index.html").read_text()
+        sections = {unescape(label): body for label, body in re.findall(
+            r'<aside class="post-series" aria-label="([^"]+)">(.*?)</aside>', article, re.S)}
+        require(advent_series in sections, f"Missing Advent series: {slug}")
+        require(len(re.findall(r'<li(?:\s|>)', sections[advent_series])) == count,
+                f"Incomplete Advent series: {slug}")
+        require('<details>' in sections[advent_series] and '<summary>' in sections[advent_series],
+                f"Series is not collapsible: {slug}")
+        require('post-series-description' not in sections[advent_series],
+                f"Series should show titles only: {slug}")
+        require(sections[advent_series].count('aria-current="page"') == 1,
+                f"Current Advent article not highlighted: {slug}")
+        require('class="advent-navigation"' in article and 'class="button"' in article,
+                f"Missing calendar action button: {slug}")
+        if slug == "shadow-tower-part-one":
+            require("Airports V2 series" in sections and len(sections) == 2,
+                    "Multiple series membership lost")
 
     fixture = site / "content/blog/2026/advent-fixture.md"
 

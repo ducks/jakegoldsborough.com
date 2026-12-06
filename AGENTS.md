@@ -58,7 +58,17 @@ extra:
   series: "Replaybook"
 ```
 
-The standard post template finds every post with the same exact series name,
+For a post belonging to multiple series, use a list under the same field:
+
+```yaml
+extra:
+  series:
+    - "Airports V2"
+    - "I can't believe it's not engineering! 24 days of Jake"
+```
+
+The standard post template renders each series separately, finds every published
+post with the same exact series name (whether stored as a string or list),
 orders them by publication date, and renders a linked series box with the
 current post highlighted. Do not add hand-written previous/next or catch-up
 links; the generated series navigation is the source of truth.

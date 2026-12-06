@@ -8,6 +8,7 @@ taxonomies:
     - dev
     - tools
 extra:
+  series: "I can't believe it's not engineering! 24 days of Jake"
   advent:
     year: 2026
     day: 3

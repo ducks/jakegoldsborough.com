@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+{% set year = get_section(path="blog/2026/_index.md") %}
+{% set today = now() | date(format="%Y-%m-%d", timezone="America/Los_Angeles") %}
+{% set entries = [] %}
+{% set assigned = [] %}
+{% for post in year.pages %}
+  {% if post.extra.advent %}
+    {% set advent = post.extra.advent %}
+    {% if advent.year != 2026 or advent.day not in range(start=1, end=25) %}
+      {{ throw(message="Advent metadata requires year 2026 and an integer day from 1 to 24") }}
+    {% endif %}
+    {% if not post.draft %}
+      {% if advent.day in assigned %}
+        {{ throw(message="Duplicate published Advent day") }}
+      {% endif %}
+      {% if not post.date or post.date | date(format="%Y-%m-%d") > today %}
+        {{ throw(message="Future Advent articles must remain drafts until publication") }}
+      {% endif %}
+      {% set_global assigned = [...assigned, advent.day] %}
+      {% set_global entries = [...entries, post] %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+<link rel="stylesheet" href="{{ get_url(path='css/advent.css', cachebust=true) }}">
+<div class="advent-page">
+  <h1>I can't believe it's not engineering! 24 days of Jake</h1>
+  <div class="meta advent-progress"><p>{{ entries | length }} / 24 published</p></div>
+  <p class="advent-intro">An advent calendar of questionable engineering decisions.
+    Open a door, then follow the article link. All dates use Pacific time.</p>
+  <advent-calendar id="advent-jake-2026" version="1" start="2026-12-01"
+    end="2026-12-24" time-zone="America/Los_Angeles" persistence="local"
+    layout="grid" seed="advent-jake-2026" reveal="hinge"
+    aria-label="Advent of Jake 2026">
+    {% for day in range(start=1, end=25) %}
+      {% set_global matches = [] %}
+      {% for candidate in entries %}
+        {% if candidate.extra.advent.day == day %}{% set_global matches = [candidate] %}{% endif %}
+      {% endfor %}
+      <advent-door entry-id="day-{{ day }}" day="{{ day }}" label="Day {{ day }}"
+        open-label="Open day {{ day }}" close-label="Close day {{ day }}"
+        locked-label="Available Dec {{ day }}"
+        data-published="{{ matches | length > 0 }}">
+        <span slot="front" class="advent-number" aria-hidden="true">{{ day }}</span>
+        {% if matches | length > 0 %}
+          {% set post = matches | first %}
+          <div slot="content" class="advent-article">
+            <h2>{{ post.title }}</h2>
+            <p class="advent-date"><time datetime="{{ post.date }}">{{ post.date | date(format="%b %d, %Y") }}</time></p>
+            <div class="tags">
+              {% for tag in post.taxonomies.tags %}
+                <p><a href="/tags/{{ tag | slugify }}/">#{{ tag }}</a></p>
+              {% endfor %}
+            </div>
+            {% if post.description %}<p class="advent-description">{{ post.description }}</p>{% endif %}
+            <a class="advent-read" href="{{ post.permalink }}">Read article<span class="advent-sr">: {{ post.title }}</span></a>
+          </div>
+        {% else %}
+          <div slot="content" class="advent-article">
+            <h2>Nothing behind this door yet.</h2>
+            <p>The date has arrived; the article hasn't. Check back later.</p>
+          </div>
+        {% endif %}
+      </advent-door>
+    {% endfor %}
+  </advent-calendar>
+  <details class="advent-list">
+    <summary>Published articles, without opening doors</summary>
+    <ol>
+      {% for post in entries | sort(attribute="extra.advent.day") %}
+        <li value="{{ post.extra.advent.day }}"><a href="{{ post.permalink }}">{{ post.title }}</a></li>
+      {% endfor %}
+    </ol>
+  </details>
+  <p class="advent-links"><a href="/blog/2026/advent-of-jake/">How this started</a> ·
+    Built with <a href="https://github.com/ducks/advent-of-anything">Advent of Anything</a></p>
+</div>
+<script type="module" src="/vendor/advent-of-anything/src/index.js"></script>
+{% endblock %}

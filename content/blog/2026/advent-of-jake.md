@@ -7,11 +7,16 @@ taxonomies:
     - blog
     - writing
 extra:
+  advent:
+    year: 2026
+    day: 1
   series: "I can't believe it's not engineering! 24 days of Jake"
 ---
 
 I'm attempting an advent calendar. Behind every door is supposed to be a blog
 post by me.
+
+**The calendar has arrived. [Open a door and see what's behind it.](/blog/2026/advent-calendar/)**
 
 In the words of Norm Macdonald, on Kenny G's Christmas album:
 

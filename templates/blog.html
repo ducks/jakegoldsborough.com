@@ -8,10 +8,16 @@
   {% for subsection_path in section.subsections %}
     {% set subsection = get_section(path=subsection_path) %}
     {% for page in subsection.pages %}
-      {% if not page.draft %}
+      {% if not page.draft and not page.extra.calendar %}
         {% set_global all_posts = [...all_posts, page] %}
       {% endif %}
     {% endfor %}
+  {% endfor %}
+
+  {% for candidate in section.pages %}
+    {% if not candidate.draft and not candidate.extra.calendar %}
+      {% set_global all_posts = [...all_posts, candidate] %}
+    {% endif %}
   {% endfor %}
 
   {# Sort all posts by date #}
@@ -19,6 +25,7 @@
 
   <p>Want to know about something technical but don't want to spend the time? <a href="/request-an-article/">Sometimes it's easier to pay someone to read the fucking manual. I'm that someone.</a></p>
 
+  <p><a href="/blog/2026/advent-calendar/">Advent of Jake 2026 — open the calendar</a></p>
   <ul class="blog-posts">
     {% for page in sorted_posts %}
       {% set_global cycle_counter = loop.index0 %}

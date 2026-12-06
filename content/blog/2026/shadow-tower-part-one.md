@@ -9,6 +9,9 @@ taxonomies:
     - aviation
     - rust
 extra:
+  advent:
+    year: 2026
+    day: 2
   series: "Airports V2"
 ---
 

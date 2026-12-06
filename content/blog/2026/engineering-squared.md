@@ -7,6 +7,10 @@ taxonomies:
     - ai
     - dev
     - tools
+extra:
+  advent:
+    year: 2026
+    day: 3
 ---
 
 *Who engineers the engineering?*

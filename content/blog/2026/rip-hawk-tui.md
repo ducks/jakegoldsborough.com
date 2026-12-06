@@ -9,6 +9,9 @@ taxonomies:
     - oss
     - dev
 extra:
+  advent:
+    year: 2026
+    day: 4
   series: "I can't believe it's not engineering! 24 days of Jake"
 ---
 

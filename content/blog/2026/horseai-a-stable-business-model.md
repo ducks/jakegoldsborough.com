@@ -7,6 +7,10 @@ taxonomies:
     - ai
     - projects
     - web
+extra:
+  advent:
+    year: 2026
+    day: 5
 ---
 
 I made a stupid joke about a horse having seconds at dinner.

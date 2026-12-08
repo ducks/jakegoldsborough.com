@@ -12,7 +12,7 @@ extra:
   series: "I can't believe it's not engineering! 24 days of Jake"
   advent:
     year: 2026
-    day: 8
+    day: 7
 ---
 
 The model is a dependency, not the application.

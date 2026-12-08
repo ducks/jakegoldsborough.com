@@ -9,7 +9,12 @@ taxonomies:
     - aviation
     - rust
 extra:
-  series: "Airports V2"
+  advent:
+    year: 2026
+    day: 8
+  series:
+    - "Airports V2"
+    - "I can't believe it's not engineering! 24 days of Jake"
 ---
 
 One plane could leave C12, fly a little circuit, and come home. The controller

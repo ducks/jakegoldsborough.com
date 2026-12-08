@@ -1,7 +1,7 @@
 ---
 title: "Airports V2, Part 2: If Some Is Good, More Is Better"
 description: "A second plane gave Shadow Tower something to argue over. Fifteen agent runs, a better scripted baseline, and two aircraft finally sharing the airport map."
-date: 2026-12-03
+date: 2026-12-08
 taxonomies:
   tags:
     - ai

@@ -135,6 +135,12 @@ Particle first received an allowed landing assessment at tick 1586 and issued
 the clearance then. The plane finished its loop, began final approach at 1720,
 and parked at C12 at 2436.
 
+![The recorded arrival circles in its holding loop, receives landing clearance, finishes the loop, lands, and taxis into C12](/images/2026/shadow-tower/part-three/hold-to-parking.gif)
+
+*The same Particle run, replayed at 32× speed. C12 is already free when this
+clip starts, but the arrival still needs the runway and taxi route. The view
+cuts closer for taxi-in and pauses on the parked aircraft. No new model calls.*
+
 I like that sequence more than I expected to.
 
 The parking spot became free. The airport still wasn't ready. Then the remaining

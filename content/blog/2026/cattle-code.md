@@ -11,6 +11,9 @@ taxonomies:
     - infrastructure
     - craft
 extra:
+  advent:
+    year: 2026
+    day: 10
   series: "I can't believe it's not engineering! 24 days of Jake"
 ---
 

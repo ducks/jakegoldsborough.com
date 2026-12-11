@@ -8,6 +8,9 @@ taxonomies:
     - dev
     - experiments
 extra:
+  advent:
+    year: 2026
+    day: 11
   series: "I can't believe it's not engineering! 24 days of Jake"
 ---
 

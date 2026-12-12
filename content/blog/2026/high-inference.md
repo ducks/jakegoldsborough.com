@@ -32,6 +32,8 @@ cannabis strain catalog.
 
 It's a different kind of higher learning.
 
+![High Inference's dark-mode homepage, with a botanical specimen illustration and model classifications.](/images/2026/high-inference/home-dark.webp)
+
 ## Know your strains
 
 One of the things I find interesting about the open-weight model
@@ -68,6 +70,8 @@ The models are strains.
 
 The relationships between them are their lineage.
 
+![The strain directory in dark mode, with model cards and filters for classification, breeder, architecture, and license.](/images/2026/high-inference/catalog-dark.webp)
+
 ## Who bred this thing?
 
 Model lineage is the part of this project that interests me beyond
@@ -92,6 +96,8 @@ a breeder you weren't familiar with, or another model derived from
 the same parent.
 
 It's a fun way to get lost in the open-weight ecosystem.
+
+![NeuralBeagle14-7B's technical details and lineage in dark mode, showing its Beagle14-7B parent and source-backed classification notes.](/images/2026/high-inference/lineage-dark.webp)
 
 ## Organic growth
 

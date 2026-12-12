@@ -1,0 +1,2980 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="NixOS can generate a hardware configuration. I&#39;m building nixify to help bring the software side of an existing Linux machine along too.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="Teaching NixOS What My Manjaro Machine Does: Part 1">
+    <meta property="og:description" content="NixOS can generate a hardware configuration. I&#39;m building nixify to help bring the software side of an existing Linux machine along too.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/nixify-manjaro-to-nixos-part-one/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Teaching NixOS What My Manjaro Machine Does: Part 1">
+    <meta name="twitter:description" content="NixOS can generate a hardware configuration. I&#39;m building nixify to help bring the software side of an existing Linux machine along too.">
+
+    <title>Teaching NixOS What My Manjaro Machine Does: Part 1 - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=c2b918b094ee00f0439a" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>Teaching NixOS What My Manjaro Machine Does: Part 1</h1>
+      <div class="meta">
+        
+        <p>Dec 09, 2026</p>
+        
+        <p>6 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/nixos">#nixos</a></p>
+          
+          <p><a href="/tags/linux">#linux</a></p>
+          
+          <p><a href="/tags/rust">#rust</a></p>
+          
+          <p><a href="/tags/oss">#oss</a></p>
+          
+        </div>
+      
+
+      
+        <div class="advent-navigation">
+          <p>Advent of Jake · Day 9 of 24</p>
+          <a class="button" href="/blog/2026/advent-calendar/">View calendar <span aria-hidden="true">→</span></a>
+        </div>
+      
+      
+  
+    
+      
+    
+    <div class="post-series-stack">
+    <h2 class="post-series-label">Series</h2>
+    
+    
+    
+
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+      
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    
+      
+      <aside class="post-series" aria-label="nixify series">
+        <details>
+          <summary>
+            <strong>nixify</strong>
+            <span class="post-series-count">1 post</span>
+          </summary>
+        <ol>
+          
+            <li class="current" aria-current="page">
+              <span class="post-series-number">01</span>
+              <div class="post-series-entry">
+                
+                  <span class="post-series-current-title">Teaching NixOS What My Manjaro Machine Does: Part 1</span>
+                
+              </div>
+              
+                <span class="post-series-current-label">current</span>
+              
+            </li>
+          
+        </ol>
+        </details>
+      </aside>
+    
+    
+    
+    
+
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+      
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    
+      
+      <aside class="post-series" aria-label="I can&#39;t believe it&#39;s not engineering! 24 days of Jake series">
+        <details>
+          <summary>
+            <strong>I can&#39;t believe it&#39;s not engineering! 24 days of Jake</strong>
+            <span class="post-series-count">12 posts</span>
+          </summary>
+        <ol>
+          
+            <li>
+              <span class="post-series-number">01</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-of-jake/">I can&#39;t believe it&#39;s not engineering! 24 days of Jake</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">02</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-one/">Airports V2, Part 1: Can AI run air traffic control?</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">03</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/engineering-squared/">Engineering²</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">04</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/rip-hawk-tui/">Hawk TUI: Flying Too Close to the Sun on Wings Made of Spit</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">05</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/horseai-a-stable-business-model/">HorseAI: A stable business model</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">06</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-of-anything/">Advent of Anything: The Calendar Is Coming From Inside the House</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">07</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/claux-bring-your-own-model/">Claux: Bring Your Own Model</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">08</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-two/">Airports V2, Part 2: If Some Is Good, More Is Better</a>
+                
+              </div>
+              
+            </li>
+          
+            <li class="current" aria-current="page">
+              <span class="post-series-number">09</span>
+              <div class="post-series-entry">
+                
+                  <span class="post-series-current-title">Teaching NixOS What My Manjaro Machine Does: Part 1</span>
+                
+              </div>
+              
+                <span class="post-series-current-label">current</span>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">10</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/cattle-code/">Cattle Code</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">11</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-first-whammy/">Failure Friday: The First Whammy</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">12</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/high-inference/">High Inference: Higher Learning</a>
+                
+              </div>
+              
+            </li>
+          
+        </ol>
+        </details>
+      </aside>
+    
+    
+    </div>
+  
+
+
+      <p>I have a Manjaro machine that I'd like to move to NixOS.</p>
+<p><img src="/images/2026/nixify/super-saiyan-final-machine.png" alt="Super Saiyan Goku powering up while holding a desktop computer: &quot;Migrating my final machine to NixOS.&quot;" /></p>
+<p>I know how to install NixOS. I run it as a daily driver on my work laptop and I
+run some <a href="/blog/2026/real-declarative-infrastructure-nixos/">infrastructure</a> on
+it. What I don't want to do is sit down in front of a blank configuration and
+try to remember everything that makes this particular machine useful.</p>
+<p>Which services did I enable? What desktop setup am I using? What did I install
+on purpose, and what came along with the original installation?</p>
+<p>I started building <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/nixify">nixify</a> to help answer
+those questions. The idea is to inspect an existing Linux installation and
+generate a reviewable NixOS configuration that gives me a head start. Manjaro
+is the first target because it's the machine I have in front of me.</p>
+<h2 id="the-software-side">The software side</h2>
+<p>NixOS already has a useful starting point for hardware:
+<code>nixos-generate-config</code>. During installation, it can generate a hardware
+configuration based on the machine, including information needed to find
+filesystems. You still need to review it and make decisions, but you don't have
+to work out every detail from scratch.</p>
+<p>I want <code>nixify</code> to be a similar starting point for software. Look at the system
+I already use, figure out which applications, services, and desktop settings
+have recognizable NixOS equivalents, and show me a configuration I can review.</p>
+<p>The two tools would complement each other. Let <code>nixos-generate-config</code> help
+with hardware, and let <code>nixify</code> help me figure out what I want to run on it.</p>
+<p>I think this could be useful for NixOS beginners too. Instead of starting with
+a pile of unfamiliar options, you get a configuration connected to software and
+services you already know. The tool still needs to explain its guesses.
+Generating a pile of unfamiliar Nix without that context wouldn't help much.</p>
+<h2 id="what-am-i-actually-migrating">What am I actually migrating?</h2>
+<p>The easy answer is "the packages." The more useful answer is "the things I
+expect the machine to do."</p>
+<p>Those are close but not exactly the same. A package doesn't tell me whether a
+service is enabled, whether I use it, or whether it came with the desktop
+installation. A running service doesn't necessarily tell me whether it should
+start on the next boot.</p>
+<p><code>nixify</code> collects package information, systemd service state, desktop signals,
+and limited hardware and networking evidence. It keeps that information in an
+inventory, then uses it to generate a draft and a report. It tries to
+distinguish what it observed from what it inferred.</p>
+<p>For example, I can scan the machine and generate a draft:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">nixify</span><span style="color: #B8BB26;"> scan</span><span style="color: #D3869B;"> --output</span><span style="color: #B8BB26;"> inventory.json</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">nixify</span><span style="color: #B8BB26;"> generate</span><span style="color: #D3869B;"> --input</span><span style="color: #B8BB26;"> inventory.json</span><span style="color: #D3869B;"> --output</span><span style="color: #B8BB26;"> ./nixos-migration</span></span></code></pre>
+<p>That produces files including <code>packages.nix</code>, <code>services.nix</code>, <code>desktop.nix</code>,
+and <code>migration-report.md</code>. My generated <code>services.nix</code> includes:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="nix"><span class="giallo-l"><span style="color: #83A598;">networking</span><span style="color: #8EC07C;">.</span><span style="color: #83A598;">networkmanager</span><span style="color: #8EC07C;">.</span><span style="color: #83A598;">enable</span><span style="color: #CC241D;"> =</span><span style="color: #D3869B;"> true</span><span style="color: #CC241D;">;</span></span></code></pre>
+<p>The <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/nixify/tree/main/examples/manjaro-desktop">complete generated Nix configuration</a>
+is in the repository if you want to see the whole draft. I left the raw machine
+inventory and scan reports out of the example.</p>
+<p>Some things translate naturally. If NetworkManager is persistently enabled on
+Manjaro, proposing the corresponding NixOS option is a reasonable starting
+point. But enabling a service doesn't migrate its configuration or data, and
+NixOS modules have their own defaults.</p>
+<p>My draft includes Mullvad. On the Nixpkgs revision I checked, its module
+changes reverse-path firewall checking to <code>loose</code>. That's the kind of thing I
+want in a migration report, not something to discover later while wondering why
+the new machine behaves differently.</p>
+<p>Package names have surprises too. On Manjaro, <code>exo</code> is an XFCE library. In the
+Nixpkgs checkout I tested, top-level <code>exo</code> was a different project; the XFCE
+library lived at <code>xfce.exo</code>.</p>
+<p>Same name but different software. Good to know before generating a very confident
+configuration.</p>
+<p><code>nixify</code> uses curated mappings and package metadata to find candidates. Some
+matches go into the draft as inferences, with the reasoning in the report.
+They're suggestions, not proof that the packages behave identically.</p>
+<h2 id="the-package-problem">The package problem</h2>
+<p>My Manjaro database marks a lot of system tools and old desktop components as
+explicitly installed. That doesn't mean I personally chose them. Some came from
+the installer or other setup: pacman's explicit flag records an install reason,
+not who made the choice or whether I still use the package. <code>nixify</code> was
+treating too many as packages I probably wanted to keep.</p>
+<p>Even a perfect package list wouldn't capture which services I enabled or how I
+configured them. Translating names alone doesn't recreate a working setup.</p>
+<p>I don't want to solve that by making myself approve hundreds of names
+individually.</p>
+<p>The first pass tried leaving out entries NixOS already provides. Comparing
+store paths took my draft from 196 entries to 184. Then I noticed some matching
+packages had different link priorities, so a shared path wasn't enough to
+establish that removing an entry was safe.</p>
+<p>I backed off those assumptions and added an optional check against a trusted
+Nixpkgs checkout. It evaluates the generated modules and compares package
+output paths, installed outputs, and priorities. That gives me 177 proposed
+direct package entries, with each omission recorded in the report. There are
+also 171 explicitly recorded packages with no mapping and 30 marked for review.
+Those aren't magically accounted for by the 177.</p>
+<p>It's a start. It's also still way too much noise.</p>
+<p>There's now a small review flow for ambiguous application roles. If I have
+multiple browsers, editors, terminal emulators, or file managers installed, it
+lets me keep one, several, or all of them. Everything starts selected; having
+two browsers doesn't mean one was a mistake. It's based on a curated list of
+names, not a clever understanding of what I use, and it leaves unrecognized
+packages alone.</p>
+<h2 id="does-it-work">Does it work?</h2>
+<p>I've scanned my Manjaro machine and generated a draft. It passed syntax and
+package-attribute checks against a local Nixpkgs checkout, as well as a partial
+module evaluation using temporary hardware placeholders.</p>
+<p>I also built and booted a disposable NixOS VM from an earlier draft with
+Hyprland selected. Firefox, Neovim, htop, and Hyprland were present. After all
+that scanning and generating, seeing the resulting system boot was a pretty
+good milestone.</p>
+<p>The build caught something the earlier checks didn't: one proposed package was
+classified as unfree, so the build stopped until I temporarily allowed unfree
+packages for the VM. The generated draft doesn't make that policy decision for you.</p>
+<p>Plus, a boot is not a migration. Systemd was still starting when the smoke test
+finished, I haven't verified the graphical session or services, and I changed
+package selection afterward. The latest draft hasn't had that same boot test.</p>
+<p>There are still unmapped packages and services. The draft needs reviewed
+hardware, filesystems, bootloader, users, and networking before it could be
+installed. <code>nixify</code> can optionally call <code>nixos-generate-config</code> when it's
+available, but I haven't verified that path on my real machine. It doesn't
+install NixOS or partition disks.</p>
+<h2 id="where-this-goes-next">Where this goes next</h2>
+<p>The next test is to review the package list, add the missing hardware and user
+configuration, and boot a VM with the intended graphical session and services.
+Can I turn the draft into a configuration I'd actually want to keep without
+carrying over every piece of the old installation?</p>
+<p>Manjaro is the first target, not the only system I want this to work with. I
+want to understand this path before pretending Debian, Ubuntu, and everything
+else are solved.</p>
+<p>The goal isn't a perfect clone. I'd be happy with a good starting point that
+tells me what it couldn't figure out and saves me from reconstructing the whole
+thing from memory.</p>
+<p>The code is <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/nixify">on GitHub</a> if you want to look at
+it or try it. It's an early experiment, and there isn't a tagged release yet.
+The README has the build and usage steps.</p>
+<p>We'll see how close I can get.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/nixify-manjaro-to-nixos-part-one/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-nixify-manjaro-to-nixos-part-one"
+      data-goatcounter-title="Helpful click on blog-2026-nixify-manjaro-to-nixos-part-one"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/mini-racer-nixos-bundle-gemfile/">mini_racer on NixOS: Three Things That Were Wrong</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jun 25, 2026</p>
+                    
+                    <p>3 min read</p>
+                  </div>
+                  
+                    <p class="desc">mini_racer 0.21.4 wouldn&#39;t build in my nix-shell. The fix turned out to be counterintuitive: removing glibc from buildInputs made stdlib.h work again. Plus a BUNDLE_GEMFILE footgun hiding in plain sight.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/ruby">#ruby</a></p>
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/debugging">#debugging</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/patchelf-broke-claude-code/">When patchelf stopped working on Claude Code</a></h3>
+                  <div class="meta">
+                    
+                    <p>May 20, 2026</p>
+                    
+                    <p>9 min read</p>
+                  </div>
+                  
+                    <p class="desc">A sequel to the NixOS fix. The patchelf-based shell.nix was working, then a Claude Code update made it produce binaries that segfaulted before main(). Three wrong hypotheses, one real cause, two more gotchas hiding inside the fix, and the resolution that finally made it all moot: nix-ld.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/debugging">#debugging</a></p>
+                      
+                      <p><a href="/tags/elf">#elf</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/running-claude-code-on-nixos/">Running Claude Code on NixOS</a></h3>
+                  <div class="meta">
+                    
+                    <p>May 07, 2026</p>
+                    
+                    <p>3 min read</p>
+                  </div>
+                  
+                    <p class="desc">Claude Code&#39;s official installer drops a prebuilt Linux binary that won&#39;t execute on NixOS. A 133-line shell.nix patches it on the way in. Here&#39;s what&#39;s broken, why, and how to fix it without leaving the official install path.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/nix-shells-ssh-claude-code/">The Unholy Trinity: Nix Shells, SSH Config, and Claude Code</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jan 21, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">How proper environment setup turns AI coding assistants from novelty into genuine infrastructure. Nix makes everything reproducible. SSH makes everything reachable. Claude ties it together.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/real-declarative-infrastructure-nixos/">From Bash Scripts to NixOS: Real Declarative Infrastructure on a VPS</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jan 18, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">Converting a bash script + systemd-based VPS to NixOS for truly declarative infrastructure. No more update scripts or edge cases, just configuration.nix.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/self-hosting">#self-hosting</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

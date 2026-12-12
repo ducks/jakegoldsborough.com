@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - bytedance</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/bytedance/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Why Is Doubao in My GitHub Analytics?</title>
+          <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/why-is-doubao-in-my-github-analytics/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/why-is-doubao-in-my-github-analytics/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/why-is-doubao-in-my-github-analytics/">&lt;p&gt;A while back, I started getting traffic to my blog from the American
+Osteopathic College of Radiology. As a software engineer who writes about
+Linux and AI, I was a little confused as to what I&#39;d done to attract the
+attention of the radiology community.&lt;/p&gt;
+&lt;p&gt;It turns out I hadn&#39;t.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://tin.computer/blog/aocr-org-referrer-bot&quot;&gt;Tin published an investigation&lt;/a&gt;
+into the mysterious &lt;code&gt;aocr.org&lt;/code&gt; referrer and found evidence connecting it
+to ByteDance&#39;s crawling infrastructure. I had been poking around at the
+traffic myself but never got around to writing anything about it.&lt;/p&gt;
+&lt;p&gt;Well, ByteDance and I may have crossed paths again.&lt;/p&gt;
+&lt;h2 id=&quot;two-images-that-don-t-exist&quot;&gt;Two images that don&#39;t exist&lt;/h2&gt;
+&lt;p&gt;I was looking through the GitHub traffic analytics for
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/claux&quot;&gt;claux&lt;/a&gt;, an AI coding agent harness I&#39;ve
+been working on, when I noticed two particularly strange entries in my
+popular content.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;/tos-cn-i-ik7evvg4ik/rc/supertask/241d2cd1cead4a90ba3e043f0d38b0a3~tplv-a9rns2rl98-image.image&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;/tos-cn-i-ik7evvg4ik/rc/supertask/98b7779aa9534994a10aee3e6c285910~tplv-a9rns2rl98-image.image&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Each had one view and one unique visitor.&lt;/p&gt;
+&lt;p&gt;Now, I&#39;m pretty familiar with the contents of my own repository, and I
+was fairly certain I hadn&#39;t accidentally become a Chinese image hosting
+service.&lt;/p&gt;
+&lt;p&gt;I checked the Git history for the first object identifier. Nothing.&lt;/p&gt;
+&lt;p&gt;I sent HTTP HEAD requests to both URLs. Both returned a 404 with a
+content type of &lt;code&gt;text/plain&lt;/code&gt; and a content length of nine bytes. No
+redirects or indication that either URL would serve an image or trigger
+a download.&lt;/p&gt;
+&lt;p&gt;I even checked whether the apparent GitHub user and repository existed.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;gh&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; api users/tos-cn-i-ik7evvg4ik&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;gh&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; api repos/tos-cn-i-ik7evvg4ik/rc&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More 404s.&lt;/p&gt;
+&lt;p&gt;The entries weren&#39;t just some rendering issue in GitHub&#39;s Insights
+interface either. They were present in the traffic API itself.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;gh&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; api repos/ducks/claux/traffic/popular/paths&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;So why was GitHub telling me these were among the most popular pieces of
+content in my repository?&lt;/p&gt;
+&lt;h2 id=&quot;fingerprinting-the-internet&quot;&gt;Fingerprinting the internet&lt;/h2&gt;
+&lt;p&gt;One of the things I find interesting about large software systems is that
+they tend to develop their own dialects. Naming conventions, resource
+identifiers, URL structures, and other seemingly insignificant
+implementation details can tell you quite a bit about where something
+came from.&lt;/p&gt;
+&lt;p&gt;It&#39;s a bit like identifying a credit card issuer by the first few digits
+of a card number, except nobody necessarily agreed on the standard.&lt;/p&gt;
+&lt;p&gt;These URLs have a few interesting components.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Component&lt;/th&gt;&lt;th&gt;Possible purpose&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;tos&lt;/code&gt;&lt;/td&gt;&lt;td&gt;ByteDance&#39;s Tinder Object Storage&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;cn&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Chinese storage namespace&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;ik7evvg4ik&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Storage or service identifier&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;rc/supertask&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Application-specific namespace&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;32-character hex string&lt;/td&gt;&lt;td&gt;Object identifier&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;tplv-a9rns2rl98&lt;/code&gt;&lt;/td&gt;&lt;td&gt;Image transformation template&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The first few pieces suggested ByteDance infrastructure, but the more
+interesting discovery came from searching for the exact storage
+identifier.&lt;/p&gt;
+&lt;p&gt;I found a
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://urlscan.io/result/01a051b6-f407-752a-b6a5-6dc97036e7a9/&quot;&gt;public network capture on urlscan.io&lt;/a&gt;
+containing a request to &lt;code&gt;aka.doubaocdn.com&lt;/code&gt; that redirected to a resource
+on &lt;code&gt;p3-flow-sign.byteimg.com&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The resource path contained:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tos-cn-i-ik7evvg4ik/rc/pc/super_tool/&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;And the same image transformation suffix:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;~tplv-a9rns2rl98-image.image&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Same storage identifier. Same transformation template. Even the same
+&lt;code&gt;rc&lt;/code&gt; namespace.&lt;/p&gt;
+&lt;p&gt;For those unfamiliar with &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://www.doubao.com/&quot;&gt;Doubao&lt;/a&gt;, it&#39;s
+ByteDance&#39;s AI assistant.&lt;/p&gt;
+&lt;p&gt;Well, hello again.&lt;/p&gt;
+&lt;h2 id=&quot;relative-problems&quot;&gt;Relative problems&lt;/h2&gt;
+&lt;p&gt;I also came across
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/wangchuxiaoji-oss/doubao2api&quot;&gt;doubao2api&lt;/a&gt;, a
+reverse-engineered implementation of Doubao&#39;s API.&lt;/p&gt;
+&lt;p&gt;Among its documentation are examples of file attachments using the same
+storage identifier I found in my GitHub analytics.&lt;/p&gt;
+&lt;p&gt;What&#39;s particularly interesting is that Doubao appears to represent some
+of its internal resources as relative storage URIs rather than fully
+qualified URLs.&lt;/p&gt;
+&lt;p&gt;In other words, something resembling:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tos-cn-i-ik7evvg4ik/some-resource.image&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Rather than:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;https://some-cdn.example.com/tos-cn-i-ik7evvg4ik/some-resource.image&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This might explain how an otherwise legitimate resource path could end
+up being resolved against an entirely unrelated hostname.&lt;/p&gt;
+&lt;p&gt;It doesn&#39;t, however, explain why GitHub decided that resource belonged
+to claux.&lt;/p&gt;
+&lt;h2 id=&quot;super-task&quot;&gt;Super task&lt;/h2&gt;
+&lt;p&gt;The part I haven&#39;t been able to find much information about is
+&lt;code&gt;rc/supertask&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;I&#39;ve searched for the namespace, variations of it, and some Chinese
+equivalents, but haven&#39;t found anything that definitively explains its
+purpose.&lt;/p&gt;
+&lt;p&gt;Given that Doubao is a multimodal AI assistant, I wonder whether these
+resources could be intermediate artifacts from some sort of agentic
+browsing session. Screenshots, visual context, generated images, or
+something else entirely.&lt;/p&gt;
+&lt;p&gt;There&#39;s something particularly amusing about the possibility of an AI
+agent investigating my AI agent harness and accidentally leaving some
+of its own artifacts behind.&lt;/p&gt;
+&lt;p&gt;But that&#39;s speculation.&lt;/p&gt;
+&lt;p&gt;I don&#39;t know what the images contain, whether they were generated during
+a visit to my repository, or whether Doubao was even the thing visiting
+it. For all I know, GitHub has an analytics bug that has nothing to do
+with the actual crawling infrastructure.&lt;/p&gt;
+&lt;p&gt;What I do know is that two resource paths matching Doubao&#39;s storage
+conventions appeared in my repository&#39;s traffic analytics, and I can&#39;t
+explain why.&lt;/p&gt;
+&lt;h2 id=&quot;check-your-own-repositories&quot;&gt;Check your own repositories&lt;/h2&gt;
+&lt;p&gt;One of the limitations of GitHub&#39;s popular content analytics is that it
+only exposes the ten most popular paths over a rolling 14-day period.&lt;/p&gt;
+&lt;p&gt;On a more popular repository, two erroneous single-view entries might
+never make the list. Apparently, having unpopular software has its
+advantages.&lt;/p&gt;
+&lt;p&gt;If you have the GitHub CLI installed, you can inspect your own
+repository&#39;s popular content with:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;gh&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; api repos/OWNER/REPO/traffic/popular/paths&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Look for paths that don&#39;t belong to your repository, particularly
+anything containing:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tos-cn-i-&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;rc/supertask&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tplv-a9rns2rl98&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If you&#39;ve seen anything similar, I&#39;d love to hear about it.&lt;/p&gt;
+&lt;p&gt;I&#39;m especially interested in whether these paths are appearing on
+repositories unrelated to AI, whether other storage identifiers are
+showing up, and whether anyone has figured out what &lt;code&gt;supertask&lt;/code&gt; actually
+is.&lt;/p&gt;
+&lt;h2 id=&quot;from-radiologists-to-robots&quot;&gt;From radiologists to robots&lt;/h2&gt;
+&lt;p&gt;I don&#39;t know whether this is related to the &lt;code&gt;aocr.org&lt;/code&gt; traffic I was
+getting before. Both incidents have connections to ByteDance&#39;s
+infrastructure, but that doesn&#39;t necessarily mean they originate from
+the same system.&lt;/p&gt;
+&lt;p&gt;What I find fascinating is how much of the internet&#39;s increasingly
+automated activity we only get to observe through its mistakes.&lt;/p&gt;
+&lt;p&gt;A spoofed referrer here. A malformed resource path there. Little bits of
+implementation detail leaking out of systems we otherwise have very
+little visibility into.&lt;/p&gt;
+&lt;p&gt;We&#39;re getting glimpses of machines using the internet in ways that were
+never really designed for humans to observe.&lt;/p&gt;
+&lt;p&gt;And sometimes, apparently, they leave their images lying around.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>

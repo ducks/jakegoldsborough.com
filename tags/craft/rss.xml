@@ -1,0 +1,684 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - craft</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/craft/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Cattle Code</title>
+          <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/cattle-code/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/cattle-code/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/cattle-code/">&lt;p&gt;Around 2014 the operations world had a saying. Servers should be cattle, not
+pets. Everyone remembers the story behind it, because everyone had the same
+one. Somebody&#39;s production machine was named gandalf. It had a hand-edited
+config from 2009, a cron job nobody understood, and a local disk that only one
+person on the team was allowed to touch. When gandalf died, the outage lasted
+two days, because gandalf was not a server. Gandalf was a relationship.&lt;/p&gt;
+&lt;p&gt;Cattle was the correction. Reproduce, do not repair. Immutable images, config
+in version control, machines wiped and replaced without ceremony. Many of you
+were doing ops when this idea was new. The point was never that machines
+stopped mattering. The point was that the knowledge moved somewhere safer than
+the machine.&lt;/p&gt;
+&lt;p&gt;If a node burned down, you lost a box. You did not lose the description of
+the box, or necessarily the reason it was configured that way. Those things
+could live in a manifest, a commit, a ticket, or a postmortem.&lt;/p&gt;
+&lt;p&gt;Twelve years later, the same energy is showing up pointed at code. Rewrite it
+in Rust. Throw away the module and regenerate it. The PR is cheap, close it
+and prompt a new one. There is a whole genre of articles now, &quot;disposable code
+is here to stay&quot; and friends, explaining that when production gets cheap,
+artifacts stop being precious. I mostly agree with them, which is what makes
+the next part annoying.&lt;/p&gt;
+&lt;p&gt;The economics transfer. The safety property does not.&lt;/p&gt;
+&lt;h2 id=&quot;the-box-was-never-where-the-knowing-lived&quot;&gt;The box was never where the knowing lived&lt;/h2&gt;
+&lt;p&gt;Cattle worked because ops had already done the boring work of extracting
+knowledge from the machine into systems humans could inspect. Puppet manifests.
+Git history. Runbooks. The machine became genuinely disposable because we had
+somewhere else to keep the things that mattered.&lt;/p&gt;
+&lt;p&gt;A codebase is a different situation. The implementation is one layer of
+knowledge, and the other layers don&#39;t necessarily exist in any useful form.&lt;/p&gt;
+&lt;p&gt;Why the retry budget is three and not ten. Why that branch exists for exactly
+one customer. Why the obvious refactor was tried in 2022 and retreated from.
+Some of that lives in comments. Much of it lives in a Discourse topic or chat
+message from three years ago, or in the head of the person who wrote it, or,
+if we are being honest, nowhere at all.&lt;/p&gt;
+&lt;p&gt;It survived as behavior, scar tissue with no chart.&lt;/p&gt;
+&lt;p&gt;When you replace a properly managed server, you have a description of what
+the replacement should be. When you replace a module wholesale, you often
+have little more than the module you&#39;re replacing.&lt;/p&gt;
+&lt;p&gt;We&#39;re asking the thing we&#39;re throwing away to explain what we should keep.&lt;/p&gt;
+&lt;p&gt;And to be clear, because this is where people misread the argument: rebuild.&lt;/p&gt;
+&lt;p&gt;The gnarled module really should be thrown away. Accreted code is full of
+half-migrated abstractions and conditions that were wrong the day they were
+written, and cheap generation finally lets us act on that instead of
+apologizing to old code out of sunk cost.&lt;/p&gt;
+&lt;p&gt;The rewrite is one of the things worth being excited about in this era of
+software development. I just don&#39;t think we&#39;ve done the equivalent of the
+work that made cattle possible in the first place.&lt;/p&gt;
+&lt;p&gt;We&#39;ve gotten very good at replacing the box. We haven&#39;t gotten particularly
+good at describing it.&lt;/p&gt;
+&lt;h2 id=&quot;this-fence-had-a-farmer&quot;&gt;This fence had a farmer&lt;/h2&gt;
+&lt;p&gt;Adam Greenough wrote a good piece this summer called &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://adamgreenough.net/blog/this-fence-has-no-farmer/&quot;&gt;This Fence Has No
+Farmer&lt;/a&gt;, the
+Chesterton&#39;s-fence worry updated for agents: the code has a strange constraint
+nobody can explain, so nobody dares delete it, and the superstition accretes.
+The agent walks up to a fence with no farmer and does what agents do.&lt;/p&gt;
+&lt;p&gt;The rewrite era has the inverse failure.&lt;/p&gt;
+&lt;p&gt;There was a farmer. He built the fence in March after the cattle got into
+the road, and he told three people in chat about it, and then he left the
+company. The code with the fence in it gets regenerated from a description of
+the behavior, and the description was written from the tests, and the tests
+never covered the cattle.&lt;/p&gt;
+&lt;p&gt;So the new code is clean, consistent, and fenceless. Two sprints later the
+incident comes back, and the team treats it as a mysterious new bug, because
+nothing in the current system says it is an old one.&lt;/p&gt;
+&lt;p&gt;Maybe the fence had rotted and deserved to come down in 2023. Half of them
+had, and a rewrite is the best chance a codebase gets to separate the fences
+with farmers from the fences that were just debris. The failure is not the
+rebuild. The failure is the rebuild that never knew there was an archaeology
+to do.&lt;/p&gt;
+&lt;p&gt;Here is the shape this takes in a file:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;ruby&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;return if&lt;/span&gt;&lt;span&gt; user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;silenced?&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; &amp;amp;&amp;amp; !&lt;/span&gt;&lt;span&gt;current_user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;staff?&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The rewrite preserves the line. The tests cover it, and the agent faithfully
+reproduces it. What it does not preserve is the comment that used to sit
+above it:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;ruby&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;# Staff must retain visibility of silenced users for audit tooling.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;# See the 2021 incident where moderation review broke for exactly&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;# this check. Do not &amp;quot;simplify&amp;quot; this condition.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;That comment was doing some important work. It was the reason, the boundary,
+and the warning label. Delete the reason and the next cleanup pass, human or
+machine, looks at that &lt;code&gt;!current_user.staff?&lt;/code&gt; and sees an accident waiting to
+be tidied.&lt;/p&gt;
+&lt;p&gt;The behavior survives one rewrite and dies on the next one.&lt;/p&gt;
+&lt;p&gt;I have watched my own agents make exactly this move. Asked to clean up a
+file, they flatten a defensive check with twenty months of history behind it,
+and the diff reads like the code wanted to be cleaner.&lt;/p&gt;
+&lt;p&gt;The code does not want anything. The code does not remember anything.&lt;/p&gt;
+&lt;p&gt;My initial reaction to this was that we should be writing more comments.
+Not comments that explain what the code does, but comments that explain why
+it does it.&lt;/p&gt;
+&lt;p&gt;I still think that&#39;s useful advice.&lt;/p&gt;
+&lt;p&gt;But if I&#39;m going to follow the cattle analogy all the way through, keeping
+the important knowledge in a comment attached to disposable code feels a
+little like putting the Puppet manifest back on gandalf.&lt;/p&gt;
+&lt;h2 id=&quot;code-as-configuration&quot;&gt;Code as configuration&lt;/h2&gt;
+&lt;p&gt;I run NixOS because I like being able to describe the machine I want rather
+than maintain a record of everything I&#39;ve done to the machine I have.&lt;/p&gt;
+&lt;p&gt;The individual machine is considerably less interesting to me than the
+configuration that describes it.&lt;/p&gt;
+&lt;p&gt;If I decide tomorrow that I want to replace my laptop, I don&#39;t need to
+reconstruct every decision I&#39;ve made about my development environment over
+the last few years. A substantial portion of those decisions already exists
+in a form I can apply to another machine.&lt;/p&gt;
+&lt;p&gt;I&#39;ve even been working on &lt;a href=&quot;/blog/2026/nixify-manjaro-to-nixos-part-one/&quot;&gt;nixify&lt;/a&gt;,
+a tool that attempts to extract some of that information from an existing
+Linux installation.&lt;/p&gt;
+&lt;p&gt;It&#39;s an interesting exercise because the current state of a machine doesn&#39;t
+necessarily tell you what the machine was intended to do.&lt;/p&gt;
+&lt;p&gt;Having a package installed doesn&#39;t mean I want it installed. Having a
+service running doesn&#39;t mean I want it running. Some things are deliberate
+decisions, some are consequences of other decisions, and some are remnants
+of decisions I would no longer make.&lt;/p&gt;
+&lt;p&gt;That sounds an awful lot like a codebase.&lt;/p&gt;
+&lt;p&gt;What I&#39;m interested in is applying a similar philosophy to software
+development itself.&lt;/p&gt;
+&lt;p&gt;What if the primary artifact we maintained was a description of the software
+we wanted, and the implementation was something we generated from it?&lt;/p&gt;
+&lt;p&gt;Not just a README describing the application. Not a prompt asking an agent
+to build a thing. Something that captures the behavior, constraints,
+architectural decisions, and accumulated knowledge of the system in a form
+that can survive changes to its implementation.&lt;/p&gt;
+&lt;p&gt;Consider the earlier Ruby example. There is nothing particularly Ruby
+specific about the reason that conditional exists.&lt;/p&gt;
+&lt;p&gt;We could describe it independently:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;rule&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; silenced-user-visibility&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;behavior&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  -&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; Silenced users are hidden from non-staff viewers.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  -&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; Staff retain visibility for moderation and auditing.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;rationale&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  -&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; Moderation review requires access to silenced users.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  -&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; Removing staff visibility caused an incident in 2021.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Accompany that with executable tests that verify the behavior.&lt;/p&gt;
+&lt;p&gt;Now I have something that can survive a refactor, a framework migration, or
+a rewrite in another language. The conditional can disappear entirely as
+long as the behavior and the reason for it remain.&lt;/p&gt;
+&lt;p&gt;I&#39;m not suggesting we solve software engineering by putting everything in
+YAML. We&#39;ve done enough damage with YAML already.&lt;/p&gt;
+&lt;p&gt;The format is considerably less interesting than the separation.&lt;/p&gt;
+&lt;p&gt;I want to be able to change how a system works without accidentally changing
+what the system is supposed to do.&lt;/p&gt;
+&lt;h2 id=&quot;what-are-we-actually-maintaining&quot;&gt;What are we actually maintaining?&lt;/h2&gt;
+&lt;p&gt;In &lt;a href=&quot;/blog/2026/goodbye-to-the-hard-parts-that-never-mattered/&quot;&gt;Goodbye to the Hard Parts That Never
+Mattered&lt;/a&gt; I argued
+that the work moved: less typing every line, more direction, judgment, and
+verification.&lt;/p&gt;
+&lt;p&gt;I still believe that. What I did not say clearly enough, and what the cattle
+framing forces out into the open, is that judgment runs on context, and
+context is now an expensive input in the system.&lt;/p&gt;
+&lt;p&gt;If I can generate a new implementation of a module in a few minutes, the
+interesting engineering problem becomes figuring out what information that
+generation requires.&lt;/p&gt;
+&lt;p&gt;What are the invariants? What are the constraints? What decisions have
+already been made? What decisions are we comfortable revisiting? How do we
+know the new implementation is acceptable?&lt;/p&gt;
+&lt;p&gt;These are things we already do in various forms. Specifications, tests,
+architecture decision records, contracts, documentation, comments.&lt;/p&gt;
+&lt;p&gt;None of those are particularly new ideas.&lt;/p&gt;
+&lt;p&gt;What&#39;s changing is the economics of maintaining them relative to the
+economics of maintaining the implementation.&lt;/p&gt;
+&lt;p&gt;Writing a comprehensive description of a system used to feel like doing
+some of the work twice. You still had to sit down and write the software
+afterward.&lt;/p&gt;
+&lt;p&gt;Increasingly, that description can participate directly in the production
+of the software.&lt;/p&gt;
+&lt;p&gt;That changes its value considerably.&lt;/p&gt;
+&lt;p&gt;A regression test isn&#39;t just a way of checking whether the current
+implementation works. It&#39;s a piece of the description that the next
+implementation has to satisfy.&lt;/p&gt;
+&lt;p&gt;An architectural decision record isn&#39;t just documentation for the person
+maintaining the current code. It&#39;s an input into the decisions made while
+generating its replacement.&lt;/p&gt;
+&lt;p&gt;The comment explaining the weird conditional isn&#39;t just there to discourage
+someone from deleting it. It&#39;s a piece of institutional knowledge that
+probably deserves to outlive the conditional.&lt;/p&gt;
+&lt;p&gt;The more replaceable the implementation becomes, the more valuable these
+other artifacts become.&lt;/p&gt;
+&lt;h2 id=&quot;a-specification-is-not-a-build-system&quot;&gt;A specification is not a build system&lt;/h2&gt;
+&lt;p&gt;There is an important distinction between this idea and something like Nix.&lt;/p&gt;
+&lt;p&gt;Given sufficiently controlled inputs, a Nix build can provide reproducibility
+guarantees that asking a language model to generate an application does not.&lt;/p&gt;
+&lt;p&gt;I can hand the same specification to the same model twice and get two
+different implementations. Both might pass the tests. One might have a
+security vulnerability, or use considerably more memory, or fall over under
+a load the other handles comfortably.&lt;/p&gt;
+&lt;p&gt;The fact that both implementations satisfy the behavior I thought to
+describe doesn&#39;t mean they satisfy everything I actually care about.&lt;/p&gt;
+&lt;p&gt;And some of those things are much harder to describe than a business rule.&lt;/p&gt;
+&lt;p&gt;Performance characteristics. Operational behavior. Security boundaries.
+Compatibility with existing data. The way failures propagate through a
+system.&lt;/p&gt;
+&lt;p&gt;A rewrite can preserve every documented requirement and still be a worse
+piece of software.&lt;/p&gt;
+&lt;p&gt;That&#39;s why I don&#39;t think the answer is to start deleting our source
+directories and keeping a prompt in their place.&lt;/p&gt;
+&lt;p&gt;We have to get better at specifying software and considerably better at
+verifying it.&lt;/p&gt;
+&lt;p&gt;Maybe the goal isn&#39;t even reproducibility in the sense of generating
+identical source code. Maybe it&#39;s reproducibility in the sense of generating
+an implementation that satisfies the same meaningful guarantees.&lt;/p&gt;
+&lt;p&gt;I don&#39;t know how far we can take that idea yet.&lt;/p&gt;
+&lt;p&gt;But I think it&#39;s a much more interesting engineering problem than figuring
+out how to preserve every line of code we&#39;ve ever written.&lt;/p&gt;
+&lt;h2 id=&quot;decide-what-your-pets-are&quot;&gt;Decide what your pets are&lt;/h2&gt;
+&lt;p&gt;When we started treating servers like cattle, we didn&#39;t stop maintaining
+things. We changed what we maintained.&lt;/p&gt;
+&lt;p&gt;The configuration became something we cared about more than the individual
+machine. The machine became an expression of that configuration.&lt;/p&gt;
+&lt;p&gt;I wonder whether we&#39;re approaching a similar transition in software
+development.&lt;/p&gt;
+&lt;p&gt;I don&#39;t particularly care whether a retry mechanism is implemented with a
+loop, recursion, or some abstraction that didn&#39;t exist when I originally
+wrote it.&lt;/p&gt;
+&lt;p&gt;I do care that it stops after three attempts, that it doesn&#39;t retry an
+operation that isn&#39;t safe to repeat, and that whoever changes it understands
+why those decisions were made.&lt;/p&gt;
+&lt;p&gt;Those are the things I want to maintain.&lt;/p&gt;
+&lt;p&gt;The implementation is still important. It just doesn&#39;t necessarily need to
+be permanent.&lt;/p&gt;
+&lt;p&gt;So write a fucking comment. Write the test. Write down why the farmer built
+the fence.&lt;/p&gt;
+&lt;p&gt;Then start thinking about how to preserve those things somewhere that
+doesn&#39;t disappear when the implementation does.&lt;/p&gt;
+&lt;p&gt;We didn&#39;t make servers disposable by getting better at replacing servers.
+We made them disposable by getting better at describing them.&lt;/p&gt;
+&lt;p&gt;Maybe code is next.&lt;/p&gt;
+&lt;p&gt;Decide, on purpose, what your pets are.&lt;/p&gt;
+&lt;p&gt;I&#39;m increasingly convinced they shouldn&#39;t be written in Ruby.&lt;/p&gt;
+</description>
+      </item>
+      <item>
+          <title>Six Pages Was Never Proof of Anything</title>
+          <pubDate>Sun, 25 Oct 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/six-pages-not-proof-of-thought/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/six-pages-not-proof-of-thought/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/six-pages-not-proof-of-thought/">&lt;p&gt;The article making the rounds argues that Amazon&#39;s writing culture was a filter
+for half-formed ideas, and AI has gone and broken the filter. The passage doing
+the emotional work is this one:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;A document used to be proof of thought. If you handed me six pages, I knew
+that you had spent significant time with the problem. Therefore, I knew that
+it would be worthwhile spending my time to understand your thoughts.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;I understand the feeling behind it. But look at the structure of the claim,
+because it is not one inference, it is two. Length proved time. Time proved
+thought. Neither link is a law of nature. Both are economic assumptions: at an
+hourly rate, six pages costs six hours of a life. When the price of pages
+collapses to zero, the signal collapses with them. What people are mourning is
+not broken trust. It is a dead proxy.&lt;/p&gt;
+&lt;h2 id=&quot;the-book-report-test&quot;&gt;The book report test&lt;/h2&gt;
+&lt;p&gt;Almost everyone has, at some point, handed in a six-page report on a book they
+did not read, written the night before.&lt;/p&gt;
+&lt;p&gt;Six pages. Proof of time. Zero thought.&lt;/p&gt;
+&lt;p&gt;The proof-of-time signal was always this noisy, and we tolerated it because
+faking was expensive enough that most people only faked the boring parts. But
+anyone who has sat through corporate document regimes knows the second link
+was failing in both directions. Six-pagers got ghostwritten, team-rotated, and
+recycled into what amounted to paperwork theater. If length were thought, the
+internals wiki of every large company would be the most valuable literature on
+earth.&lt;/p&gt;
+&lt;p&gt;Writing that forces thinking is real, but it was never the length doing the
+forcing, and the six-pager was never as reliable a detector of thought as the
+nostalgia claims.&lt;/p&gt;
+&lt;h2 id=&quot;two-claims-wearing-one-coat&quot;&gt;Two claims wearing one coat&lt;/h2&gt;
+&lt;p&gt;The article, like most in this genre, runs together two propositions that
+should be kept apart.&lt;/p&gt;
+&lt;p&gt;The first is about the author: writing is a tool for thought. Forcing vague
+intent into sentences makes the incoherence surface, which is why the practice
+produces better plans. This claim is roughly true, and it survives AI, because
+the benefit comes from working through the ideas. If a model does the thinking
+for you, the benefit disappears. If you use it to articulate, challenge, and
+refine your own thinking, the benefit survives, even if the model generates
+every sentence.&lt;/p&gt;
+&lt;p&gt;The second is about the reader: the document is evidence, a reason to spend
+your hour. This claim was always false, as the book reports prove, and AI
+merely made the falseness cheap to notice.&lt;/p&gt;
+&lt;p&gt;Once you separate them, the panic resolves into something smaller and more
+fixable. The real loss is that a reader can no longer assume the author spent time.
+Losing that matters. But you do not get it back by reverting to word counts,
+because you never actually had word counts doing the work. You had the ritual
+around the document.&lt;/p&gt;
+&lt;h2 id=&quot;the-ritual-was-never-the-paper&quot;&gt;The ritual was never the paper&lt;/h2&gt;
+&lt;p&gt;The Amazon ceremony is the tell. Thirty silent minutes of reading, red pens in
+the margins, senior engineers interrogation-tested before a decision moved.
+That room is where trust lived. The six pages were the ticket you bought to
+get in.&lt;/p&gt;
+&lt;p&gt;Note what the article&#39;s own anecdote says about the room. A presenter reads
+his document aloud for the first time in the meeting, it becomes obvious to
+everyone, and nobody challenges him, because he is the most senior person
+there. The ritual was already dead in that meeting. Hierarchy killed it, not
+the model. The document culture survived the paper&#39;s death for years and did
+not notice, which suggests the culture was more about the paper than about
+the thinking all along.&lt;/p&gt;
+&lt;p&gt;The tell that the author does not see coming arrives in his own policy
+section. He endorses a team rule that includes &quot;Longer is not better. If you
+have generated a long document from a short prompt, share the prompt
+instead.&quot; You do not write that rule if length was the evidence. He is
+legislating against the exact nostalgia he sells.&lt;/p&gt;
+&lt;h2 id=&quot;what-replaces-the-word-count&quot;&gt;What replaces the word count&lt;/h2&gt;
+&lt;p&gt;If length was a proxy for thought, the successor has to be something that
+costs a faker more than it costs a sincere author. Not volume. Accountability.&lt;/p&gt;
+&lt;p&gt;Stand behind every sentence. Generated or typed, if it is in your document,
+the claims are yours, and you answer for them in the room. This is the best
+line from the policies being written right now, and it works because it moves
+the cost from producing text to defending it, which AI cannot take off your
+table.&lt;/p&gt;
+&lt;p&gt;Make the thinking inspectable instead of inferred. Drafts, edits, revisions,
+and decision logs can help a reader follow how an argument developed and where
+to question it. They are supporting evidence, not proof: an agent can generate
+a convincing history, and a person can think carefully before writing a single
+draft. The useful part is being able to explain what changed, why it changed,
+and what evidence would make you change your mind again.&lt;/p&gt;
+&lt;p&gt;Match the ritual to the risk. One-way doors deserve the slow ceremony,
+humans reading humans with red pens. Two-way doors should ship, roll back,
+and stop pretending the paperwork was the safety. Most of what died with the
+six-pager was two-way-door writing that only looked serious.&lt;/p&gt;
+&lt;p&gt;Stay answerable. The test of a thought was never its length, it was the
+ten-minute questioning afterward. If you can survive it, the format does not
+matter. If you cannot, no format was going to save you.&lt;/p&gt;
+&lt;h2 id=&quot;six-lines-instead-of-six-pages&quot;&gt;Six lines instead of six pages&lt;/h2&gt;
+&lt;p&gt;I have been building toward this format without noticing. ARF is a small spec
+for capturing agent reasoning: what, why, how, and backup, four fields, with
+the rollback plan required before the action ships.&lt;/p&gt;
+&lt;p&gt;Six lines, not six pages. And the backup field is where the thinking becomes
+testable. A model can produce a plausible rollback plan in seconds. The useful
+questions are whether the plan works, whether you can execute it with the
+access and state you will actually have, and whether you can explain what it
+will and will not recover. A short plan you can validate and defend is worth
+more than a document that takes a week and says nothing.&lt;/p&gt;
+&lt;p&gt;That is the same shift I wrote about in
+&lt;a href=&quot;/blog/2026/no-i-dont-type-every-word-you-read/&quot;&gt;I Don&#39;t Type Every Word You Read&lt;/a&gt;,
+arriving on the reader&#39;s side of the page. The work moved. It lives in what
+you decide, what you keep, what you can defend, and what you can undo. It
+does not live in how long it took you to type.&lt;/p&gt;
+&lt;p&gt;The six-pager was never proof of anything. The people worth trusting did not
+need it, and the people faking it were buying a ticket, not doing the work.
+What AI actually ended was our excuse for counting pages instead of building
+rooms where counting is unnecessary.&lt;/p&gt;
+</description>
+      </item>
+      <item>
+          <title>Goodbye to the Hard Parts That Never Mattered</title>
+          <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/goodbye-to-the-hard-parts-that-never-mattered/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/goodbye-to-the-hard-parts-that-never-mattered/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/goodbye-to-the-hard-parts-that-never-mattered/">&lt;p&gt;I read Dave Kiss&#39;s &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://davekiss.com/blog/eulogy-for-the-software-engineer/&quot;&gt;eulogy for the software
+engineer&lt;/a&gt; and kept
+coming back to one question.&lt;/p&gt;
+&lt;p&gt;What exactly are we saying goodbye to?&lt;/p&gt;
+&lt;p&gt;Shitty regex? Writing another one-off parser for terrible data? Memorizing some
+weird syntax for no obvious reason? Losing an afternoon to the particular
+incantation a build system expects before it will do the thing you already
+understand?&lt;/p&gt;
+&lt;p&gt;If that is what died, I am not sure it needs a funeral.&lt;/p&gt;
+&lt;p&gt;Dave&#39;s argument is more hopeful than the title suggests. By the end, he opens
+the casket back up. The skills are still ours. The engineer is still responsible
+for what ships. Maybe, he writes, we put the wrong name on the headstone.&lt;/p&gt;
+&lt;p&gt;I agree with most of that. I just do not think we need the headstone at all.&lt;/p&gt;
+&lt;p&gt;This does not feel like the death of the software engineer to me. It feels like
+a rebirth.&lt;/p&gt;
+&lt;h2 id=&quot;the-toll-was-never-the-destination&quot;&gt;The toll was never the destination&lt;/h2&gt;
+&lt;p&gt;Software engineering has always contained a lot of work that is only loosely
+related to the problem being solved.&lt;/p&gt;
+&lt;p&gt;You need to move a small pile of ugly data from one system to another, so you
+spend half a day learning the edge cases of a CSV parser. You know exactly what
+a service should do, but first you have to remember the syntax for a framework
+you have not touched in six months. You understand the bug, but the fix is
+buried behind an unfamiliar repository layout, three layers of indirection, and
+a test command nobody wrote down.&lt;/p&gt;
+&lt;p&gt;We got good at this work because we had to. Some of it was even fun. There is a
+real satisfaction in finally landing the regex or finding the one line that
+made the whole system behave strangely.&lt;/p&gt;
+&lt;p&gt;But difficulty is not the same thing as value.&lt;/p&gt;
+&lt;p&gt;Most of this was a toll we paid between understanding a problem and changing
+the system. It was never the destination. If an agent can take care of more of
+that translation, I have not become less of an engineer. I have more time for
+the part that required an engineer in the first place.&lt;/p&gt;
+&lt;h2 id=&quot;the-work-moved&quot;&gt;The work moved&lt;/h2&gt;
+&lt;p&gt;I use coding agents every day. They can move through a codebase faster than I
+can, generate a parser in seconds, and usually remember the library call I
+would have looked up anyway.&lt;/p&gt;
+&lt;p&gt;They also make bad assumptions, misunderstand local conventions, confidently
+use an API that does not exist, and declare victory before testing the thing
+they changed.&lt;/p&gt;
+&lt;p&gt;The typing got easier. The engineering did not disappear.&lt;/p&gt;
+&lt;p&gt;I still have to understand the system well enough to know where to look. I have
+to recognize when a plausible answer is wrong. I have to decide whether a
+change belongs in the application, a plugin, an operations repository, or
+nowhere at all. I have to reproduce the failure, choose the tradeoff, test the
+result, and stand behind what reaches production.&lt;/p&gt;
+&lt;p&gt;An agent can write the parser. Someone still has to explain the terrible data,
+notice when a row silently disappears, and decide what should happen when
+reality violates the format.&lt;/p&gt;
+&lt;p&gt;That is software engineering.&lt;/p&gt;
+&lt;p&gt;This is the same shift I wrote about in &lt;a href=&quot;/blog/2026/no-i-dont-type-every-word-you-read/&quot;&gt;I Don&#39;t Type Every Word You
+Read&lt;/a&gt;. The work did not vanish.
+It moved. Less of it lives in producing every character by hand. More of it
+lives in direction, judgment, verification, and responsibility.&lt;/p&gt;
+&lt;h2 id=&quot;i-am-learning-more-not-less&quot;&gt;I am learning more, not less&lt;/h2&gt;
+&lt;p&gt;One fear I understand is that removing the hard way also removes the learning.
+If the machine writes the code, how does anyone develop the instincts needed to
+know whether it is right?&lt;/p&gt;
+&lt;p&gt;That risk is real. You can accept whatever appears in the diff, run nothing,
+learn nothing, and ship garbage at a speed that used to be impossible.&lt;/p&gt;
+&lt;p&gt;You can also use the same tools to walk into parts of computing that were
+previously too expensive to explore.&lt;/p&gt;
+&lt;p&gt;I have used agents to rewrite a TypeScript program in Rust, trace production
+infrastructure across repositories, understand unfamiliar database behavior,
+build terminal tools, and test ideas that would never have justified a free
+weekend. I did not emerge from those projects knowing less Rust, less Linux, or
+less about the systems involved. The agent handled enough of the syntax and
+scaffolding that I could keep pulling on the interesting thread.&lt;/p&gt;
+&lt;p&gt;The learning loop got tighter. Ask a question. Inspect the answer. Run the
+code. Break it. Read the implementation. Correct the assumption. Try again.&lt;/p&gt;
+&lt;p&gt;That is not a replacement for understanding. It is an extremely fast way to
+find the edge of your understanding.&lt;/p&gt;
+&lt;p&gt;The burden is on us to keep crossing that edge. If we use agents only to avoid
+knowing things, we will become worse engineers. If we use them to reach the
+next question faster, we can become much better ones.&lt;/p&gt;
+&lt;h2 id=&quot;the-canvas-got-bigger&quot;&gt;The canvas got bigger&lt;/h2&gt;
+&lt;p&gt;The part I find most exciting is not that the same ticket takes fewer hours.
+It is that entirely different projects now fit inside a human life.&lt;/p&gt;
+&lt;p&gt;Software has always had an unusually high cost between an idea and its first
+working form. Even a small idea could demand a new language, a framework, an
+authentication system, deployment, tests, and a pile of glue before you got to
+find out whether the idea was any good.&lt;/p&gt;
+&lt;p&gt;That cost killed a lot of ideas before they became code.&lt;/p&gt;
+&lt;p&gt;Now I can follow more of the strange little &quot;what if&quot; thoughts that make
+programming fun. What if forum software were a game engine? What if a terminal
+audiobook player worked exactly like my music player? What if I rebuilt a tool
+in another language just to understand how it worked?&lt;/p&gt;
+&lt;p&gt;These are not hypothetical examples. I built them. They taught me about
+real-time state, media containers, terminal interfaces, systems programming,
+and the boundaries of the tools helping me.&lt;/p&gt;
+&lt;p&gt;I do not see a shrinking profession in that. I see a creative medium becoming
+available at a scale it has never had before.&lt;/p&gt;
+&lt;h2 id=&quot;there-are-still-reasons-to-worry&quot;&gt;There are still reasons to worry&lt;/h2&gt;
+&lt;p&gt;None of this means every consequence will be good.&lt;/p&gt;
+&lt;p&gt;Companies will use the productivity story as cover to cut people. Generated
+code will create failures at a scale we are not prepared for. The traditional
+path from junior engineer to experienced engineer is going to change, and I do
+not think anyone honestly knows what replaces it yet. Access also matters. A
+profession cannot call itself newly open if the best tools require hundreds of
+dollars every month.&lt;/p&gt;
+&lt;p&gt;Those are serious problems. They deserve more than a slogan about AI being a
+tool or a prediction that everyone will become ten times more productive.&lt;/p&gt;
+&lt;p&gt;But they are questions about who benefits from the technology, how we teach,
+and how we organize the work. They are not evidence that software engineering
+has ceased to exist.&lt;/p&gt;
+&lt;p&gt;If anything, faster generation makes engineering discipline more important.
+When producing code was slow, bad decisions accumulated slowly too. Now a bad
+assumption can become three thousand lines before lunch. Clear requirements,
+tests, review, observability, and taste do not matter less in that world. They
+are the only things keeping the increased output useful.&lt;/p&gt;
+&lt;h2 id=&quot;no-funeral&quot;&gt;No funeral&lt;/h2&gt;
+&lt;p&gt;I understand the grief in Dave&#39;s piece. A way of working that many of us built
+our identities around is changing very quickly. There are parts of it I will
+miss too. Solving something the hard way can feel incredible, especially when
+the hard way was how you learned that you were capable of solving it at all.&lt;/p&gt;
+&lt;p&gt;But I do not want to confuse the obstacles with the craft.&lt;/p&gt;
+&lt;p&gt;The craft was never remembering every method signature. It was never manually
+typing every line or personally wrestling every malformed document into
+submission. Those were the mechanics available to us at the time.&lt;/p&gt;
+&lt;p&gt;The craft is understanding a problem deeply enough to change it. It is making
+tradeoffs with incomplete information. It is noticing the wrong note in a
+system that technically works. It is taking responsibility for the result.&lt;/p&gt;
+&lt;p&gt;We still need all of that. Now we get to apply it to more problems, in more
+domains, with a much larger set of tools.&lt;/p&gt;
+&lt;p&gt;So I am not ready to bury the software engineer.&lt;/p&gt;
+&lt;p&gt;We are learning a new way to work. We are building a new layer of technology
+while learning how to use it, govern it, and teach it. We are shedding some
+accidental complexity and discovering new kinds underneath. We can attempt
+things that were impractical a year ago, and we are only beginning to
+understand what that means.&lt;/p&gt;
+&lt;p&gt;This is not a eulogy.&lt;/p&gt;
+&lt;p&gt;The software engineer is just getting started.&lt;/p&gt;
+</description>
+      </item>
+      <item>
+          <title>Software Doesn&#39;t Have to Justify Itself, or the Joy of Useless Programming</title>
+          <pubDate>Mon, 29 Jun 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/software-doesnt-have-to-justify-itself/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/software-doesnt-have-to-justify-itself/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/software-doesnt-have-to-justify-itself/">&lt;p&gt;Last week I built a community management sim that runs inside Discourse. You
+play as a moderator. Fake users post fake drama, fake flags pile up in the real
+flag queue, and a fake outage tanks your response time while fake users complain
+about it on a fake Twitter. The whole thing is rendered with real Discourse
+components, so it reads as plausible at a glance. I called it
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/discourse-manager&quot;&gt;discourse-manager&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Nobody asked for this. There is no roadmap. There is no addressable market for
+&quot;forum jobs as a roguelike, but it&#39;s a plugin for the forum software itself.&quot;&lt;/p&gt;
+&lt;p&gt;I built it because the idea made me laugh, and then I wanted to see if it would
+work.&lt;/p&gt;
+&lt;h2 id=&quot;the-justification-reflex&quot;&gt;The justification reflex&lt;/h2&gt;
+&lt;p&gt;There is a reflex a lot of programmers have, myself included, where every
+project has to come with a defense.&lt;/p&gt;
+&lt;p&gt;Who is it for. How does it scale. What is the monetization path. Is this a
+portfolio piece or a side business. Could it be a startup. Have you considered
+the TAM.&lt;/p&gt;
+&lt;p&gt;I think we picked this up honestly. Most of us learned to program in a context
+where the output was supposed to be useful to someone other than us. A ticket,
+a feature, a deliverable. Code is expensive to write, so we convince ourselves
+every line has to pay rent.&lt;/p&gt;
+&lt;p&gt;But that framing quietly smuggles in an assumption: that the only good reason to
+make software is that someone else needs it.&lt;/p&gt;
+&lt;p&gt;I don&#39;t think that holds up.&lt;/p&gt;
+&lt;h2 id=&quot;nobody-asks-the-potter&quot;&gt;Nobody asks the potter&lt;/h2&gt;
+&lt;p&gt;Nobody asks a musician why the world needs another song. There are tens of
+millions of songs. The marginal song is not solving a shortage. A person writes
+one anyway, because the writing is the point.&lt;/p&gt;
+&lt;p&gt;Nobody asks a potter why the world needs another mug. Your cabinet already has
+mugs. The potter makes another one because their hands wanted to make it, and
+because this one will be a little different from the last.&lt;/p&gt;
+&lt;p&gt;I have a few creative outlets like that. I make things out of clay and fiber and
+wood under a name I keep separate from my engineering work. Nobody evaluates a
+hand-built object by its growth potential. It is allowed to just exist because
+someone enjoyed making it.&lt;/p&gt;
+&lt;p&gt;Software almost never gets that grace. It is held to a standard we would find
+absurd in any other medium. We expect a weekend project to behave like a
+business plan.&lt;/p&gt;
+&lt;p&gt;But software is also a medium. It is one of the most expressive ones we have. It
+moves, it reacts, it can be funny, it can surprise you. A program can have a
+voice. discourse-manager has a voice, and that voice is &quot;this is a little too
+real.&quot;&lt;/p&gt;
+&lt;h2 id=&quot;what-what-if-gets-you&quot;&gt;What &quot;what if&quot; gets you&lt;/h2&gt;
+&lt;p&gt;My favorite projects almost never start with a problem statement. They start
+with &quot;what if.&quot;&lt;/p&gt;
+&lt;p&gt;What if my audiobook player followed the same keybinds as my music player. That
+turned into &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/shellbooks&quot;&gt;shellbooks&lt;/a&gt;, which descends
+directly from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/shelltrax&quot;&gt;shelltrax&lt;/a&gt;, my terminal music
+player. The &quot;what if&quot; was small and a little indulgent. The result is something
+I use almost every day.&lt;/p&gt;
+&lt;p&gt;What if I turned forum software into a game engine. That one became
+discourse-manager. It started as a single dumb image in my head, a flag queue
+that fights back, and I wanted to see it move badly enough to build the rest
+around it.&lt;/p&gt;
+&lt;p&gt;What if I just automated the annoying thing instead of doing it by hand for the
+hundredth time. Half my tiny scripts exist because of that sentence. None of
+them have users. All of them earn their keep.&lt;/p&gt;
+&lt;p&gt;&quot;What if&quot; is not a worse starting point than &quot;the market needs.&quot; It is often a
+better one, because it comes from curiosity instead of obligation, and curiosity
+tends to pull you somewhere you would not have planned to go.&lt;/p&gt;
+&lt;h2 id=&quot;the-silly-project-teaches-the-real-thing&quot;&gt;The silly project teaches the real thing&lt;/h2&gt;
+&lt;p&gt;Here is the part that surprises people who think play and usefulness are
+opposites.&lt;/p&gt;
+&lt;p&gt;discourse-manager looks like a joke, and it is, but building it made me learn
+parts of Discourse I had managed to avoid for years. It runs real-time state
+updates over MessageBus, the same pub/sub system Discourse uses for live
+notifications. I had never wired that up from scratch. I had to, because a game
+where the flags don&#39;t disappear as you clear them is not a game.&lt;/p&gt;
+&lt;p&gt;A joke project is still architecture. The fake forum needed generated users with
+distinct behavioral profiles, a tick loop, an event system with weighted
+outcomes, persistent game state, and a HUD that updates without a page reload.
+None of that cares that the premise is silly. The wiring is exactly as real as
+it would be in something I was paid to ship.&lt;/p&gt;
+&lt;p&gt;This keeps happening. The audiobook player taught me how &lt;code&gt;.m4b&lt;/code&gt; chapter atoms
+are stored. A throwaway script I wrote to
+&lt;a href=&quot;/blog/2026/auditing-a-squarespace-site-before-migrating/&quot;&gt;audit a site before migrating it&lt;/a&gt;
+taught me more about its actual structure than its documentation ever would.
+&lt;a href=&quot;/blog/2026/patchelf-broke-claude-code/&quot;&gt;Debugging why Claude Code wouldn&#39;t run on NixOS&lt;/a&gt;
+taught me things about dynamic linking I will never un-learn. Each one was a
+means to some small end, and the end was never the point.&lt;/p&gt;
+&lt;p&gt;Play is just how I read a system closely. You poke at a thing long enough to
+make it do something stupid, and somewhere in there you understand it.&lt;/p&gt;
+&lt;h2 id=&quot;the-line-is-thinner-than-people-think&quot;&gt;The line is thinner than people think&lt;/h2&gt;
+&lt;p&gt;The thing I keep coming back to is that the line between silly and useful is
+much thinner than the justification reflex wants you to believe.&lt;/p&gt;
+&lt;p&gt;discourse-manager is a bit. It is also, almost by accident, a labeled dataset
+generator: every flag has a profile type and a human moderation decision
+attached, so a few sessions produce real training data for spam detection. I did
+not build it for that. It just fell out, the way useful things often fall out of
+unserious ones.&lt;/p&gt;
+&lt;p&gt;I am not saying every project is secretly valuable, or that you should retrofit a
+business case onto your toys to make them respectable. That is the same reflex
+wearing a different coat. The toys do not need a business case. That is the whole
+point.&lt;/p&gt;
+&lt;p&gt;I am saying the pressure to justify everything up front mostly just stops you
+from starting. And the projects that start with &quot;what if&quot; are, in my experience,
+the ones that teach me the most and the ones I am proudest of later.&lt;/p&gt;
+&lt;h2 id=&quot;programming-is-a-creative-outlet&quot;&gt;Programming is a creative outlet&lt;/h2&gt;
+&lt;p&gt;For me, programming is not only the job. It is one of the ways I make things,
+sitting on the same shelf as the clay and the fiber and the wood.&lt;/p&gt;
+&lt;p&gt;Most of what I make there is small. Some of it is silly. A fair amount of it
+nobody will ever run but me. I am completely fine with that.&lt;/p&gt;
+&lt;p&gt;The next time I catch myself drafting a defense for a project before I have even
+opened the editor, I want to remember the fake forum that runs inside the real
+one, and the moment I decided the better question was not &quot;is this worth it&quot; but
+just &quot;what if.&quot;&lt;/p&gt;
+</description>
+      </item>
+      <item>
+          <title>I Don&#39;t Type Every Word You Read</title>
+          <pubDate>Sun, 25 Jan 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/no-i-dont-type-every-word-you-read/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/no-i-dont-type-every-word-you-read/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/no-i-dont-type-every-word-you-read/">&lt;p&gt;Most modern work is already mediated by machines. Writing is just late to admit it.&lt;/p&gt;
+&lt;p&gt;Commercial pilots rarely fly planes by hand anymore. Chip designers do not solder
+transistors. Photographers do not grind their own lenses. Infrastructure
+engineers rarely flip physical switches in a datacenter.&lt;/p&gt;
+&lt;p&gt;In all of these fields, the work did not disappear.
+It moved upstream.&lt;/p&gt;
+&lt;p&gt;Writing is undergoing the same shift.&lt;/p&gt;
+&lt;h2 id=&quot;where-the-work-actually-is&quot;&gt;Where the Work Actually Is&lt;/h2&gt;
+&lt;p&gt;I do not type every word you read here.&lt;/p&gt;
+&lt;p&gt;That does not mean this writing is automated, synthetic, or detached from real
+experience. It means the locus of effort has changed.&lt;/p&gt;
+&lt;p&gt;The work now lives in:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;deciding what is worth saying&lt;/li&gt;
+&lt;li&gt;knowing when something is wrong&lt;/li&gt;
+&lt;li&gt;recognizing when a paragraph feels hollow&lt;/li&gt;
+&lt;li&gt;choosing what to delete&lt;/li&gt;
+&lt;li&gt;setting constraints&lt;/li&gt;
+&lt;li&gt;maintaining direction&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The model generates text.
+I decide what survives.&lt;/p&gt;
+&lt;p&gt;That distinction matters.&lt;/p&gt;
+&lt;h2 id=&quot;how-i-actually-write-now&quot;&gt;How I Actually Write Now&lt;/h2&gt;
+&lt;p&gt;Most posts start the same way they always have: with a thought that will not
+leave me alone.&lt;/p&gt;
+&lt;p&gt;Sometimes it comes from building something. Sometimes from frustration.
+Sometimes from noticing the same pattern repeat across tools, systems, or
+conversations.&lt;/p&gt;
+&lt;p&gt;I outline roughly. I write fragments. I ask an LLM to help me move past
+blank-page friction, not to decide what I believe.&lt;/p&gt;
+&lt;p&gt;I frequently discard its output entirely.&lt;/p&gt;
+&lt;p&gt;I interrupt it mid-paragraph when it drifts. I reframe prompts when the tone
+is wrong. I delete sections that feel technically correct but experientially
+false.&lt;/p&gt;
+&lt;p&gt;The process is not faster because I think less.
+It is faster because I spend less time fighting inertia.&lt;/p&gt;
+&lt;h2 id=&quot;delegating-friction-not-thinking&quot;&gt;Delegating Friction, Not Thinking&lt;/h2&gt;
+&lt;p&gt;This is the part people often get backwards.&lt;/p&gt;
+&lt;p&gt;I am not delegating authorship.
+I am delegating friction.&lt;/p&gt;
+&lt;p&gt;The same way a pilot delegates routine control to an autopilot in order to
+focus on situational awareness, failure modes, and judgment.&lt;/p&gt;
+&lt;p&gt;Automation does not reduce responsibility.
+It increases expectations.&lt;/p&gt;
+&lt;p&gt;When something goes wrong, there is still a human in the loop.
+There always is.&lt;/p&gt;
+&lt;h2 id=&quot;is-this-still-worth-reading&quot;&gt;Is This Still Worth Reading?&lt;/h2&gt;
+&lt;p&gt;That is the question people tend to circle without asking directly.&lt;/p&gt;
+&lt;p&gt;If a post reflects real experience, real constraints, and real judgment, I do
+not care which tool helped shape the sentences.&lt;/p&gt;
+&lt;p&gt;Authenticity does not come from keystrokes.
+It comes from context.&lt;/p&gt;
+&lt;p&gt;You can feel the difference between writing that emerged from lived systems
+and writing that emerged from nowhere. Tools do not erase that distinction.&lt;/p&gt;
+&lt;p&gt;They amplify it.&lt;/p&gt;
+&lt;h2 id=&quot;writing-did-not-end-it-moved&quot;&gt;Writing Did Not End. It Moved.&lt;/h2&gt;
+&lt;p&gt;We already accept this shift everywhere else.&lt;/p&gt;
+&lt;p&gt;We do not demand that pilots prove their worth by flying without instruments.
+We do not ask engineers to manage infrastructure without automation. We do
+not measure photographers by how manual their camera is.&lt;/p&gt;
+&lt;p&gt;We judge outcomes, judgment, and reliability.&lt;/p&gt;
+&lt;p&gt;Writing is no different.&lt;/p&gt;
+&lt;p&gt;The work did not disappear.
+It moved.&lt;/p&gt;
+&lt;p&gt;And learning where it lives now is part of the craft.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>

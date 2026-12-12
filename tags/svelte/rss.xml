@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - svelte</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/svelte/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Sat, 18 Apr 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>isitreal.estate: Crowd-Sourced Reviews for Real Estate Listings</title>
+          <pubDate>Sat, 18 Apr 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/launching-isitreal-estate/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/launching-isitreal-estate/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/launching-isitreal-estate/">&lt;p&gt;Most real estate listings lie. Not always in big ways, but enough that
+anyone who has hunted for an apartment or a house knows the feeling -
+you drive 40 minutes, the front yard is a dump, the photos were from
+2018, the &quot;washer/dryer included&quot; means hookups in a damp basement,
+and the agent shrugs.&lt;/p&gt;
+&lt;p&gt;There is no shared layer of truth for listings. Every renter and buyer
+does the same recon work from scratch.&lt;/p&gt;
+&lt;p&gt;So I built &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://isitreal.estate&quot;&gt;isitreal.estate&lt;/a&gt; - crowd-sourced
+reviews tied to physical addresses, not listings. Listings come and go.
+Addresses stay.&lt;/p&gt;
+&lt;h2 id=&quot;the-idea&quot;&gt;The Idea&lt;/h2&gt;
+&lt;p&gt;Think Waze, but for house hunting.&lt;/p&gt;
+&lt;p&gt;You search an address. You see what other people found when they
+visited. Photos they took. Whether the listing photos matched reality.
+A rating. A date.&lt;/p&gt;
+&lt;p&gt;If the address has never been reviewed, you can be the first. After
+you visit, leave a review with photos. Over time, bad actors
+accumulate a visible history tied to the properties they list.&lt;/p&gt;
+&lt;h2 id=&quot;data-model&quot;&gt;Data Model&lt;/h2&gt;
+&lt;p&gt;The anchor entity is the address, not the listing. A listing is
+ephemeral - taken down, renamed, relisted with new photos. An
+address has GPS coordinates and does not move.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;addresses&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id, street, city, state, zip, country, lat, lng&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;reviews&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id, address_id, user_id,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  listing_accurate (yes/partially/no),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  rating (1-5), body, visited_at&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;review_photos&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id, review_id, filename, path&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;votes&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id, review_id, user_id, vote (accurate/not_accurate)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Reviews carry photos. Votes let readers weigh reviews by what the
+community agreed was useful or not. A user&#39;s credibility score is
+derived from how often their reviews align with votes over time.&lt;/p&gt;
+&lt;h2 id=&quot;the-stack&quot;&gt;The Stack&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Framework&lt;/strong&gt;: SvelteKit 5 (runes)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Database&lt;/strong&gt;: PostgreSQL&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Auth&lt;/strong&gt;: Session-based, scrypt hashing&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Maps&lt;/strong&gt;: Leaflet + OpenStreetMap tiles&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Geocoding&lt;/strong&gt;: Nominatim (OSM, free)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Photos&lt;/strong&gt;: Disk storage, behind a configurable &lt;code&gt;UPLOAD_DIR&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Deployment&lt;/strong&gt;: NixOS on my VPS, Caddy reverse proxy, systemd&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nothing exotic. The most interesting choice was OSM + Nominatim
+instead of Google Maps - no API key, no billing, no surprise bills if
+someone shares the site somewhere.&lt;/p&gt;
+&lt;h2 id=&quot;deployment&quot;&gt;Deployment&lt;/h2&gt;
+&lt;p&gt;The deploy is declarative and lives in my &lt;code&gt;pond-nix&lt;/code&gt; repo. A new
+curbside release builds a tarball on GitHub Actions; a NixOS service
+fetches it on rebuild; systemd runs &lt;code&gt;node build&lt;/code&gt;; Caddy handles TLS.&lt;/p&gt;
+&lt;p&gt;The first deploy broke for a boring but interesting reason. The
+systemd unit tried to bind-mount a writable uploads directory into
+the Nix store path, which is read-only. systemd refused:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Failed to create destination mount point node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;#39;/nix/store/.../source/uploads&amp;#39;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Read-only file system&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Rather than patching the Nix module to copy the app out of the store,
+I made the upload directory configurable in the app itself:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; UPLOAD_DIR&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; process&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;env&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;UPLOAD_DIR&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; ||&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;uploads&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Both the write path (&lt;code&gt;src/lib/photos.ts&lt;/code&gt;) and the read path
+(&lt;code&gt;src/routes/uploads/[...path]/+server.ts&lt;/code&gt;) import the same constant,
+so they never drift. In dev it defaults to &lt;code&gt;./uploads&lt;/code&gt;. In production
+the systemd unit sets &lt;code&gt;UPLOAD_DIR=/var/lib/curbside/uploads&lt;/code&gt; and the
+BindPaths goes away entirely.&lt;/p&gt;
+&lt;p&gt;Cleaner than fighting the Nix store. And it unblocks moving uploads
+off the VPS to R2 later with the same interface.&lt;/p&gt;
+&lt;h2 id=&quot;what-works&quot;&gt;What Works&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Signup, login, session auth&lt;/li&gt;
+&lt;li&gt;Address search with geocoding&lt;/li&gt;
+&lt;li&gt;Address detail page with reviews, photos, stats&lt;/li&gt;
+&lt;li&gt;Review submission with photo uploads&lt;/li&gt;
+&lt;li&gt;Accurate / not-accurate voting&lt;/li&gt;
+&lt;li&gt;User profile pages&lt;/li&gt;
+&lt;li&gt;Admin role for moderation&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;what-doesn-t-yet&quot;&gt;What Doesn&#39;t (Yet)&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Map view on the homepage is basic&lt;/li&gt;
+&lt;li&gt;No autocomplete on address search yet&lt;/li&gt;
+&lt;li&gt;Photo storage lives on the VPS; needs to move to object storage&lt;/li&gt;
+&lt;li&gt;No rate limiting on review creation&lt;/li&gt;
+&lt;li&gt;Credibility scoring is naive&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;reflections&quot;&gt;Reflections&lt;/h2&gt;
+&lt;p&gt;The technical work was the easy part. SvelteKit + Postgres + systemd
+is well-trodden ground. The real question is whether enough people
+will leave reviews to reach the tipping point where the site is
+actually useful when you search an address.&lt;/p&gt;
+&lt;p&gt;That is the honest problem with any crowd-sourced trust network. It is
+worthless until it crosses some critical mass, and valuable after. The
+middle is long and quiet.&lt;/p&gt;
+&lt;p&gt;So I am seeding with real reviews of real addresses I know, and
+opening it up to see what happens. If you have ever been burned by a
+fake listing, leave a review.&lt;/p&gt;
+&lt;h2 id=&quot;links&quot;&gt;Links&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://isitreal.estate&quot;&gt;isitreal.estate&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/isitreal.estate&quot;&gt;curbside (app source)&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/pond-nix&quot;&gt;pond-nix (deploy config)&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+      </item>
+      <item>
+          <title>When Your Coffee Roaster Builds the First Version</title>
+          <pubDate>Mon, 16 Mar 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/when-your-coffee-roaster-builds-the-first-version/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/when-your-coffee-roaster-builds-the-first-version/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/when-your-coffee-roaster-builds-the-first-version/">&lt;p&gt;A coffee roaster needed production planning software. Instead of writing a spec and hiring someone to build it, they opened Claude and built it themselves.&lt;/p&gt;
+&lt;p&gt;Single-page app with 2000 lines of React.  It featured batch calculations, leftover tracking, CSV import, production snapshots and it worked.&lt;/p&gt;
+&lt;p&gt;Then they asked me to help make it production-ready: multi-tenant SaaS, proper deployment, migrations, backups, the infrastructure layer.&lt;/p&gt;
+&lt;p&gt;The result is &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/beanledger&quot;&gt;BeanLedger&lt;/a&gt;, and the collaboration pattern is worth examining.&lt;/p&gt;
+&lt;h2 id=&quot;what-they-built&quot;&gt;What They Built&lt;/h2&gt;
+&lt;p&gt;The coffee roaster understood their domain completely. They knew:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;How roast loss percentages affect batch calculations&lt;/li&gt;
+&lt;li&gt;When to track leftovers vs when to start fresh&lt;/li&gt;
+&lt;li&gt;What information matters on a pick list&lt;/li&gt;
+&lt;li&gt;How production snapshots should restore state&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;They used Claude to translate that knowledge into working code. The business logic was sound. The UI matched their workflow. The calculations were correct.&lt;/p&gt;
+&lt;p&gt;What was missing was everything around the edges:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Multi-tenancy (it was single-user)&lt;/li&gt;
+&lt;li&gt;Authentication and session management&lt;/li&gt;
+&lt;li&gt;Database migrations&lt;/li&gt;
+&lt;li&gt;Deployment automation&lt;/li&gt;
+&lt;li&gt;Production monitoring&lt;/li&gt;
+&lt;li&gt;Backup/restore&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;This is the division of labor that emerged: they own features, I own infrastructure.&lt;/p&gt;
+&lt;h2 id=&quot;the-architecture&quot;&gt;The Architecture&lt;/h2&gt;
+&lt;p&gt;BeanLedger is a SvelteKit app with PostgreSQL, designed for multi-tenant SaaS:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── src/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── routes/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   ├── api/           # REST endpoints with tenant isolation&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   ├── login/         # Auth flow&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   └── +page.svelte   # Main app&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   ├── lib/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   ├── components/    # Svelte 5 components&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   ├── types.ts       # TypeScript interfaces&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   │   └── calc.ts        # Batch calculation logic&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│   └── hooks.server.ts    # Tenant middleware&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── migrations/            # SQL migrations&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── schema.sql            # Database schema&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;tenant-isolation&quot;&gt;Tenant Isolation&lt;/h3&gt;
+&lt;p&gt;Every API request requires authentication. The session middleware injects tenant context:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;// hooks.server.ts&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; const&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; handle&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; async&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; ({&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; event&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; resolve&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; })&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; sessionId&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; event&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;cookies&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;session_id&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;!&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;sessionId&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; return&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; resolve&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;event&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; session&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; db&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;SELECT * FROM sessions WHERE id = ?&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; sessionId&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;!&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;session&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; return&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; resolve&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;event&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; user&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; db&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;SELECT * FROM users WHERE id = ?&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; session&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;user_id&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  event&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;locals&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;user&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  event&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;locals&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;tenant_id&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;tenant_id&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  return&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; resolve&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;event&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;};&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;All database queries filter by &lt;code&gt;tenant_id&lt;/code&gt;. The roast groups, products, and orders are scoped to the authenticated tenant.&lt;/p&gt;
+&lt;h3 id=&quot;production-snapshots&quot;&gt;Production Snapshots&lt;/h3&gt;
+&lt;p&gt;One of the best features the roaster designed: production date tracking with snapshots.&lt;/p&gt;
+&lt;p&gt;When you switch dates, the app saves the current state (orders + leftovers) and tries to restore a snapshot for the new date. If no snapshot exists, it loads fresh data.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;async function&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; handleProductionDateChange&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;newDate&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; string&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; oldDate&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; previousDate&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;oldDate&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; newDate&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; return&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Save current state before switching&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;orders&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;length&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; &amp;amp;&amp;amp;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; oldDate&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;    await&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; saveSnapshot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;oldDate&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  previousDate&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; newDate&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Try to load snapshot for new date&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; snapshot&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; loadSnapshot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;newDate&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;snapshot&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;    await&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; restoreFromSnapshot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;snapshot&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  }&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; else&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;    await&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; loadData&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This lets roasters plan multiple production days in advance without losing their work when switching between dates.&lt;/p&gt;
+&lt;h3 id=&quot;batch-calculations&quot;&gt;Batch Calculations&lt;/h3&gt;
+&lt;p&gt;The core calculation logic stayed largely intact from the original React version. It&#39;s domain knowledge, not infrastructure:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; function&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; calcGroup&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  group&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; RoastGroup&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  orders&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Order[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  products&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Product[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  leftover&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  batchOverrides&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Record&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;string&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; GroupCalc&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; batchWeight&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; batchOverrides&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;group&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;batch_type&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; ??&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 20&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; roastLossPct&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; group&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;roast_loss_pct&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; ??&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; roastFactor&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;max&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;0.001&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; roastLossPct&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 100&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Sum all ordered products for this group&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; items&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; products&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;    .&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;filter&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;group_id&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; group&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;id&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;    .&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;map&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;      const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; totalQty&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; orders&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;        .&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;filter&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;o&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; o&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;product_id&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ===&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;id&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;        .&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;reduce&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;s&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; o&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;)&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; s&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; o&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;qty&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;      return&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ...&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; totalQty&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span&gt; totalLbs&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; totalQty&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lbs&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; };&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;    }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;    .&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;filter&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;totalQty&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; totalLbs&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; items&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;reduce&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;s&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; i&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;)&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; s&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; i&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;totalLbs&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededRoasted&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;max&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;0&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; totalLbs&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; leftover&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededGreen&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; roastLossPct&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ?&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededRoasted&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; roastFactor&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; :&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededRoasted&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; batches&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededGreen&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; batchWeight&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  return&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    totalLbs&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    needed&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; neededGreen&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    neededRoasted&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    batches&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    batchesUp&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;ceil&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;batches&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    batchWeight&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    roastFactor&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    roastLossPct&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    items&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  };&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This code came from someone who understands roast loss percentages and batch planning. I didn&#39;t need to learn the domain. I just needed to make it multi-tenant and deployable.&lt;/p&gt;
+&lt;h2 id=&quot;what-i-added&quot;&gt;What I Added&lt;/h2&gt;
+&lt;h3 id=&quot;authentication&quot;&gt;Authentication&lt;/h3&gt;
+&lt;p&gt;Built a simple session-based auth system with bcrypt-hashed passwords:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;// api/auth/login/+server.ts&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; user&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; db&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;SELECT * FROM users WHERE username = ?&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; username&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;if&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;!&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;user&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; || !&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; bcrypt&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;compare&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;password&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;password&lt;/span&gt;&lt;span&gt;)))&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  return&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; json&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;{&lt;/span&gt;&lt;span&gt; error&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;: &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;Invalid credentials&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39; }, {&lt;/span&gt;&lt;span&gt; status&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 401&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; sessionId&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; crypto&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;randomUUID&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; db&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;run&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  sessionId&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  user&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;id&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  new&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Date&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;Date&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;now&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 30&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 24&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 60&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 60&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1000&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;toISOString&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;cookies&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;set&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;session_id&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; sessionId&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;, {&lt;/span&gt;&lt;span&gt; path&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;: &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;/&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;,&lt;/span&gt;&lt;span&gt; httpOnly&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; true&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span&gt; maxAge&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 30&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 24&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 60&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 60&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;return&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; json&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;{&lt;/span&gt;&lt;span&gt; success&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; true&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;No OAuth, no JWT. Just session cookies and server-side validation. Simple works.&lt;/p&gt;
+&lt;h3 id=&quot;database-migrations&quot;&gt;Database Migrations&lt;/h3&gt;
+&lt;p&gt;Migrations live in &lt;code&gt;migrations/&lt;/code&gt; and run automatically on startup if needed. The deploy script checks for new migrations and restarts the service:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;sql&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;-- migrations/001_initial_schema.sql&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;CREATE TABLE&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; IF&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT EXISTS&lt;/span&gt;&lt;span&gt; tenants (&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT PRIMARY KEY&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  name&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  created_at &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;CREATE TABLE&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; IF&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT EXISTS&lt;/span&gt;&lt;span&gt; users (&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  id &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT PRIMARY KEY&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  username &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL UNIQUE&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  email &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  password&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  tenant_id &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; REFERENCES&lt;/span&gt;&lt;span&gt; tenants(id),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  created_at &lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;TEXT&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; NOT NULL&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;-- ... more tables&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The deploy script handles versioning and restarts:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;#!/bin/bash&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;CURRENT_VERSION&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;$(&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;cat&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; /opt/beanledger/VERSION&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; 2&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;/dev/null&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ||&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; echo&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;none&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;LATEST_VERSION&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;$(&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; https://api.github.com/repos/ducks/beanledger/releases/latest&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; jq&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; -r&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; .tag_name&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;if&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; [&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$CURRENT_VERSION&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$LATEST_VERSION&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; ]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; then&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  echo&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;Already running latest version&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  exit&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;fi&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;# Download, extract, restart&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; -L&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;https://github.com/ducks/beanledger/releases/download/&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$LATEST_VERSION&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;/beanledger.tar.gz&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; tar&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; xz&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;systemctl&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; restart beanledger&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;echo&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$LATEST_VERSION&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; /opt/beanledger/VERSION&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;deployment&quot;&gt;Deployment&lt;/h3&gt;
+&lt;p&gt;The production stack is straightforward:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SvelteKit&lt;/strong&gt; in Node adapter mode (not static)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;PostgreSQL&lt;/strong&gt; for data&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Systemd&lt;/strong&gt; for process management&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Caddy&lt;/strong&gt; for TLS and reverse proxy&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;No Docker, no Kubernetes. Systemd service file:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;ini&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;[&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;Unit&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;Description&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;BeanLedger Production Planner&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;After&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;network.target postgresql.service&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;[&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;Service&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;Type&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;simple&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;User&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;beanledger&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;WorkingDirectory&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;/opt/beanledger&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;Environment&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;NODE_ENV&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;production&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;Environment&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;DATABASE_URL&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;/var/lib/beanledger/db.sqlite&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;ExecStart&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;/usr/bin/node build/index.js&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;Restart&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;always&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;[&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;Install&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;WantedBy&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;=&lt;/span&gt;&lt;span&gt;multi-user.target&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;what-this-division-reveals&quot;&gt;What This Division Reveals&lt;/h2&gt;
+&lt;p&gt;The coffee roaster can now ship features. They understand the domain, they can articulate requirements to Claude, and they get working code.&lt;/p&gt;
+&lt;p&gt;What they don&#39;t need to think about:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;How tenant isolation works&lt;/li&gt;
+&lt;li&gt;Where sessions are stored&lt;/li&gt;
+&lt;li&gt;How migrations run&lt;/li&gt;
+&lt;li&gt;How deploys happen&lt;/li&gt;
+&lt;li&gt;How backups work&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;That&#39;s my layer.&lt;/p&gt;
+&lt;p&gt;This is different from traditional client work. Usually I&#39;m translating requirements into code. Here, the client is writing code and I&#39;m building the platform it runs on.&lt;/p&gt;
+&lt;p&gt;AI didn&#39;t eliminate the need for engineering. It shifted the boundary.&lt;/p&gt;
+&lt;p&gt;The roaster went from &quot;I need software&quot; to &quot;I built the features, can you make it production-ready?&quot; That&#39;s a meaningful change.&lt;/p&gt;
+&lt;h2 id=&quot;what-works&quot;&gt;What Works&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;CSV import&lt;/strong&gt; with inline group creation (no context switching to Catalog)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Production snapshots&lt;/strong&gt; that save/restore daily plans automatically&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dynamic batch types&lt;/strong&gt; - users define their own batch sizes, not hardcoded&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Multi-tenant&lt;/strong&gt; - multiple roasters can use the same deployment&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pick lists&lt;/strong&gt; with package size summaries and roast group breakdowns&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;what-doesn-t&quot;&gt;What Doesn&#39;t&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;No API&lt;/strong&gt; - It&#39;s a web app, no programmatic access&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Limited reports&lt;/strong&gt; - Just basic CSV export, no analytics&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No mobile app&lt;/strong&gt; - Responsive web only&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Single database&lt;/strong&gt; - No read replicas or sharding (doesn&#39;t need it yet)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;reflections&quot;&gt;Reflections&lt;/h2&gt;
+&lt;p&gt;The best part of this project was watching someone with domain expertise build software directly. They didn&#39;t need to translate &quot;how batch calculations work&quot; into a spec for me to implement. They knew it, and they told Claude.&lt;/p&gt;
+&lt;p&gt;The boundary between developer and non-developer is blurring. Not because everyone needs to learn to code, but because AI is good enough at the translation layer that domain knowledge can drive implementation.&lt;/p&gt;
+&lt;p&gt;What still requires engineering judgment:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Multi-tenancy architecture&lt;/li&gt;
+&lt;li&gt;Security and authentication&lt;/li&gt;
+&lt;li&gt;Deployment and reliability&lt;/li&gt;
+&lt;li&gt;Database design and migrations&lt;/li&gt;
+&lt;li&gt;Production monitoring&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Those aren&#39;t going away. But the surface area of &quot;things only developers can build&quot; is shrinking.&lt;/p&gt;
+&lt;p&gt;BeanLedger works. It&#39;s in production. The person who built most of the features isn&#39;t a software engineer.&lt;/p&gt;
+&lt;p&gt;That&#39;s new.&lt;/p&gt;
+&lt;h2 id=&quot;links&quot;&gt;Links&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/beanledger&quot;&gt;BeanLedger on GitHub&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+      </item>
+      <item>
+          <title>Building Slumprutt: A Random Route Generator in Under an Hour</title>
+          <pubDate>Thu, 16 Oct 2025 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2025/building-slumprutt-random-route-generator/</link>
+          <guid>https://jakegoldsborough.com/blog/2025/building-slumprutt-random-route-generator/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2025/building-slumprutt-random-route-generator/">&lt;p&gt;I&#39;ve wanted a random route generator for awhile now. My problem is I walk
+and bike the same routes over and over. My brain goes on autopilot. I wanted
+something that would throw me new routes to explore in my own neighborhood.&lt;/p&gt;
+&lt;p&gt;I wanted something simple: &quot;Give me a random 5-mile loop from my house.&quot;&lt;/p&gt;
+&lt;p&gt;So I built it. With Claude Code&#39;s help, we went from idea to working app
+in under an hour.&lt;/p&gt;
+&lt;h2 id=&quot;the-name&quot;&gt;The Name&lt;/h2&gt;
+&lt;p&gt;&quot;Slumprutt&quot; comes from Swedish &quot;slumpmässig rutt&quot; (slumpmässig = random or
+by chance, rutt = route), commonly shortened to just &quot;slumprutt&quot;. Seemed
+fitting for a random route generator.&lt;/p&gt;
+&lt;h2 id=&quot;the-stack&quot;&gt;The Stack&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Backend&lt;/strong&gt;: TypeScript + Node.js + Express&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Frontend&lt;/strong&gt;: Svelte + TypeScript + Leaflet&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Routing&lt;/strong&gt;: OSRM (Open Source Routing Machine)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Maps&lt;/strong&gt;: OpenStreetMap&lt;/p&gt;
+&lt;p&gt;OSRM deserves special mention. It&#39;s a free public API that provides
+road-accurate routing with turn-by-turn directions. Incredibly fast
+(sub-second response times) and requires zero setup. Just hit their public
+endpoint and get back real routes that follow actual roads.&lt;/p&gt;
+&lt;h2 id=&quot;the-algorithm&quot;&gt;The Algorithm&lt;/h2&gt;
+&lt;p&gt;The core challenge was generating interesting random loops. Not just random
+waypoints, but routes that actually feel like purposeful walks or bike rides.&lt;/p&gt;
+&lt;p&gt;Here&#39;s what I landed on:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; function&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; generateLoopWaypoints&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  start&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  targetDistanceKm&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  variationIndex&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Use fewer waypoints (3-5) for longer segments&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; numWaypoints&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;max&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;3&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;min&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;5&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 3&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; variationIndex&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Reduced multiplier to 0.6 to account for road routing overhead&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; baseRadius&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; targetDistanceKm&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;2&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;PI&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0.6&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; waypoints&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate[]&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span&gt; []&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; latPerKm&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 111&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt; // 1 degree latitude ≈ 111km&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; lonPerKm&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;111&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;cos&lt;/span&gt;&lt;span&gt;((&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;start&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lat&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;PI&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 180&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;  // Rotate each route by 120° to avoid overlap&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; primaryDirection&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;variationIndex&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt;2&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;PI&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 3&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  for&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;let&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; i&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; i&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; numWaypoints&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; i&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;++&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;    const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; baseAngle&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;i&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; /&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; numWaypoints&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 2&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;PI&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; primaryDirection&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;    // More randomness for diverse paths&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;    const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; angleVariation&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;random&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0.5&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0.8&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;    const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; angle&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; baseAngle&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; angleVariation&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #928374;font-style: italic;&quot;&gt;    // More radius variation to explore different distances&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;    const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; radiusVariation&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 0.5&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;random&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1.0&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;    const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; radius&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; baseRadius&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; radiusVariation&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    waypoints&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;push&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      lat&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; start&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lat&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;sin&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;angle&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; radius&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; latPerKm&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      lon&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; start&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lon&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; +&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; Math&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;cos&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;angle&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; radius&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; lonPerKm&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;    }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;  return&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; waypoints&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Key design decisions:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Fewer waypoints&lt;/strong&gt; (3-5 instead of 8+) means longer road segments and
+more interesting routes. Too many waypoints and you just walk back and
+forth.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Smaller radius with overhead adjustment&lt;/strong&gt; (0.6x) accounts for the fact
+that road routing adds significant distance compared to straight-line
+waypoints. Initially used 1.5x which resulted in 7-8 mile routes when
+requesting 1 mile.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Directional rotation&lt;/strong&gt; (120° per route) prevents all routes from
+heading in the same direction. Generate 3 routes and they&#39;ll spread out
+into different quadrants.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;More randomness&lt;/strong&gt; (0.8 angle variation, 0.5-1.5 radius variation)
+creates diverse paths that explore different areas. This prevents
+multiple routes from clustering in the same locations.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Then we feed those waypoints to OSRM, which turns them into actual road
+routes with turn-by-turn directions.&lt;/p&gt;
+&lt;h2 id=&quot;challenges&quot;&gt;Challenges&lt;/h2&gt;
+&lt;h3 id=&quot;distance-input-validation&quot;&gt;Distance Input Validation&lt;/h3&gt;
+&lt;p&gt;First issue: weird validation errors when changing distance inputs. I had
+&lt;code&gt;step=&quot;0.1&quot;&lt;/code&gt; on both the miles and kilometers inputs. The problem:
+3.2 miles converts to 5.1494888 km, which rounds to 5.15. The browser
+expected 5.1 or 5.2 (multiples of 0.1) and rejected 5.15.&lt;/p&gt;
+&lt;p&gt;Fix: &lt;code&gt;step=&quot;any&quot;&lt;/code&gt; accepts any decimal value.&lt;/p&gt;
+&lt;h3 id=&quot;map-not-visible&quot;&gt;Map Not Visible&lt;/h3&gt;
+&lt;p&gt;Built the whole UI, ran it, and... no map. Just an empty space where the
+map should be.&lt;/p&gt;
+&lt;p&gt;The issue: CSS height inheritance. The map div had &lt;code&gt;height: 100%&lt;/code&gt; but its
+parent containers didn&#39;t have explicit heights. The fix required setting
+height on three elements:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;css&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;:global(&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;html&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;:global(&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;body&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;:global(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;#&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;app&lt;/span&gt;&lt;span&gt;) &lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  height&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 100&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;%&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;  width&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 100&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;%&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This is a common Svelte gotcha when you want a full-viewport layout.&lt;/p&gt;
+&lt;h3 id=&quot;routes-don-t-follow-roads&quot;&gt;Routes Don&#39;t Follow Roads&lt;/h3&gt;
+&lt;p&gt;Initial implementation drew straight lines between waypoints. Routes went
+through buildings, parks, water. Not useful for actual navigation.&lt;/p&gt;
+&lt;p&gt;This is where OSRM saved the day. One API call with waypoints, get back
+actual road geometry:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; coords&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; route&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;points&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;map&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; =&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; `${&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lon&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;${&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;lat&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}`&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;join&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; url&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; `&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;https://router.project-osrm.org/route/v1/&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;${&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;profile&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;/&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;${&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;coords&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;?overview=full&amp;amp;geometries=geojson&amp;amp;steps=true&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;`;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; response&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; fetch&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;url&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt;const&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; data&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; await&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; response&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;json&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The &lt;code&gt;steps=true&lt;/code&gt; parameter gives you turn-by-turn directions too, which
+I added to the UI in collapsible sections under each route.&lt;/p&gt;
+&lt;h3 id=&quot;boring-back-and-forth-routes&quot;&gt;Boring Back-and-Forth Routes&lt;/h3&gt;
+&lt;p&gt;First test: &quot;Walk this way, turn around, walk back.&quot; Technically a loop, but
+boring as hell.&lt;/p&gt;
+&lt;p&gt;The issue was too many waypoints creating short segments. The fix was the
+algorithm changes I mentioned earlier: fewer waypoints, larger radius,
+directional rotation. Now routes actually explore different areas instead
+of just oscillating.&lt;/p&gt;
+&lt;h2 id=&quot;typescript-across-the-stack&quot;&gt;TypeScript Across the Stack&lt;/h2&gt;
+&lt;p&gt;I initially questioned whether TypeScript was overkill for this project.
+Turns out it was perfect.&lt;/p&gt;
+&lt;p&gt;Shared types between frontend and backend caught so many potential bugs:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;typescript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; interface&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  lat&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  lon&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;export&lt;/span&gt;&lt;span style=&quot;color: #FE8019;&quot;&gt; interface&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; GeneratedRoute&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  id&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  points&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  waypoints&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; Coordinate[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  isLoop&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; boolean&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  distance&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;?:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  duration&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;?:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; number&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;  steps&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;?:&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; RouteStep[]&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;When the backend returns &lt;code&gt;GeneratedRoute[]&lt;/code&gt;, the frontend knows exactly
+what shape to expect. No guessing, no runtime surprises.&lt;/p&gt;
+&lt;h2 id=&quot;development-environment&quot;&gt;Development Environment&lt;/h2&gt;
+&lt;p&gt;Created a Nix shell for reproducible development:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;nix&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;{&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; pkgs&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; ?&lt;/span&gt;&lt;span&gt; import&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; &amp;lt;nixpkgs&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {} }:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;pkgs&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;mkShell&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;  buildInputs&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; with&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; pkgs&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; [&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    nodejs_22&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    typescript&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;    nodePackages&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;tsx&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;  ];&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Anyone can clone the repo, run &lt;code&gt;nix-shell&lt;/code&gt;, and have the exact same
+environment. No &quot;works on my machine&quot; issues.&lt;/p&gt;
+&lt;h2 id=&quot;result&quot;&gt;Result&lt;/h2&gt;
+&lt;p&gt;The app works. You enter an address, pick a mode (walk/bike/car), set a
+distance, and hit generate. It shows you multiple random routes on an
+interactive map with turn-by-turn directions.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/slumprutt-1.png&quot; alt=&quot;Initial interface with form inputs&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/slumprutt-2.png&quot; alt=&quot;Generated routes displayed on map&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/slumprutt-3.png&quot; alt=&quot;Route highlighting on hover&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/slumprutt-4.png&quot; alt=&quot;Turn-by-turn walking directions&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;I&#39;ve already used it to find new walking routes in my neighborhood.&lt;/p&gt;
+&lt;p&gt;Is it perfect? No, it&#39;s not. You will get routes that go down sketchy roads or
+routes that still go back and forth. But it was fun and it&#39;s helpful to me.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Try it yourself&lt;/strong&gt;: &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/slumprutt&quot;&gt;github.com/ducks/slumprutt&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;what-i-learned&quot;&gt;What I Learned&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;OSRM is incredible&lt;/strong&gt; - Free, fast, accurate. No API key required. If
+you&#39;re building anything with routing, use OSRM.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;TypeScript prevents so many bugs&lt;/strong&gt; - Especially for coordinate/route
+data that flows through multiple layers. Type errors at compile time
+beat runtime errors every time.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Fewer waypoints make better routes&lt;/strong&gt; - Counterintuitive, but 3-5
+waypoints create more interesting loops than 8-10.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Svelte&#39;s reactivity is clean&lt;/strong&gt; - No useState/useEffect boilerplate.
+Just &lt;code&gt;$: if (condition) { doThing() }&lt;/code&gt; and it works.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Building with AI is wild&lt;/strong&gt; - Went from idea to working app in under
+an hour. Not just scaffolding, but a fully functional app with an
+interesting algorithm, API integration, and polished UI.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+</description>
+      </item>
+    </channel>
+</rss>

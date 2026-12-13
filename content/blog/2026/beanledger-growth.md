@@ -30,7 +30,7 @@ Back in March, I wrote about
 
 My partner needed software to help plan coffee production for her
 roasting business. Rather than asking me to build something, they opened
-Claude and built the first version herself.
+Claude and built the first version themselves.
 
 They understood the problem considerably better than I did.
 

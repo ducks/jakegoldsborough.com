@@ -9,7 +9,12 @@ taxonomies:
     - aviation
     - rust
 extra:
-  series: "Airports V2"
+  advent:
+    year: 2026
+    day: 16
+  series:
+    - "Airports V2"
+    - "I can't believe it's not engineering! 24 days of Jake"
 ---
 
 Last time, I said if some is good, more is better. Turns out that's not always

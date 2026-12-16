@@ -1,7 +1,7 @@
 ---
 title: "Airports V2, Part 3: Actually, Sometimes Less Is More"
 description: "Six departures, an incoming flight, and a parking spot that isn't enough. Shadow Tower learns to keep moving by telling a plane to wait."
-date: 2026-12-08
+date: 2026-12-16
 taxonomies:
   tags:
     - ai
@@ -170,7 +170,7 @@ movement-clearance count was 20, the same as the baseline. Counting every
 instruction as progress would make a controller that keeps saying "wait" look
 suspiciously productive.
 
-All three journals—the simple script, the resource-aware script, and Particle—
+All three journals--the simple script, the resource-aware script, and Particle--
 passed replay verification. That checks the recorded actions against the
 simulation again. It doesn't establish that the simulation captures every
 constraint of a real airport.

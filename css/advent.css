@@ -1,0 +1,59 @@
+/* Site theme over the library's public properties, parts and content slots. */
+main:has(.advent-page) { max-width: var(--max-width); }
+.advent-page h1 { margin-bottom: 0; line-height: 1.1; }
+.advent-page .advent-subtitle { font-family: Waika, var(--font-main); font-size: 2.5rem; margin: .5rem 0; }
+.advent-progress p { color: var(--light0); }
+.advent-page .advent-intro, .advent-page .advent-links { font-size: 1rem; }
+.advent-page advent-calendar {
+  margin: 2rem 0;
+  --advent-columns: 3;
+  --advent-mobile-columns: 1;
+  --advent-gap: 1.5rem;
+  --advent-door-height: 23rem;
+  --advent-door-background: var(--faded-purple);
+  --advent-door-color: var(--light1);
+  --advent-door-border: 2px solid var(--accent-main);
+  --advent-door-radius: 10px;
+  --advent-content-background: var(--bg);
+  --advent-content-color: var(--fg);
+  --advent-content-padding: 1rem;
+  --advent-status-color: var(--fg);
+  --advent-focus-color: var(--accent-comp);
+  --advent-locked-filter: none;
+  --advent-reveal-duration: 220ms;
+}
+.advent-page advent-calendar::part(progress) { font-size: .8rem; }
+.advent-page advent-calendar::part(layout) { grid-auto-rows: 1fr; align-items: stretch; }
+.advent-page advent-door { position: relative; display: flex; flex-direction: column; padding-bottom: 4rem; }
+.advent-page advent-door[locked] {
+  --advent-door-background: var(--bg);
+  --advent-door-color: var(--fg);
+  --advent-door-border: 2px dashed var(--accent-main);
+}
+.advent-page advent-door[open] { --advent-door-border: 2px solid var(--accent-comp); }
+.advent-page advent-door::part(frame) { flex: 1; }
+/* Hidden content still sizes the grid. Equal fractional rows take the
+   tallest article's natural height; opening never changes that measurement. */
+.advent-page advent-door::part(front) { position: absolute; inset: 0; min-height: 0; height: 100%; }
+.advent-page advent-door::part(content) { position: relative; inset: auto; height: auto; overflow: visible; }
+.advent-page advent-door::part(toggle) { position: absolute; bottom: 0; right: 0; margin: 0; border-radius: 10px; }
+.advent-page advent-door::part(front):hover { box-shadow: inset 0 0 0 2px var(--accent-comp); }
+.advent-page advent-door[locked]::part(front):hover { box-shadow: none; }
+.advent-number { font-family: Waika, var(--font-main); font-size: 5rem; line-height: 1; }
+.advent-article h2 { font-size: 1.85rem; line-height: 1.1; margin: 0 0 .75rem; }
+.advent-page .advent-article p { font-size: .9rem; line-height: 1.5; }
+.advent-page .advent-article .advent-date { font-size: .8rem; }
+.advent-article .tags { gap: .4rem; margin-bottom: .75rem; }
+.advent-article .tags p { margin: 0; }
+.advent-article .tags a { padding: .3rem .6rem; font-size: 1.2rem; color: var(--light1); }
+.advent-read { display: inline-block; min-height: 44px; color: var(--fg); text-decoration: underline; }
+.advent-page a:focus-visible, .advent-page summary:focus-visible { outline: 3px solid var(--accent-comp); outline-offset: 4px; }
+.advent-list { margin: 1rem 0 2rem; }
+.advent-list summary { cursor: pointer; min-height: 44px; }
+.advent-list li { margin-bottom: .75rem; }
+.advent-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The article list survives a blocked script, without 24 unstyled containers. */
+advent-calendar:not(:defined) { display: none; }
+@media (min-width: 641px) and (max-width: 900px) {
+  .advent-page advent-calendar { --advent-columns: 2; }
+}

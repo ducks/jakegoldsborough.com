@@ -84,12 +84,6 @@ I recorded a little demo with two accounts replying to each
 other. You could reply in Discourse and watch the comment show
 up in Relay and vice versa.
 
-Which, incidentally, is a pretty terrible way to demonstrate
-that you can run Discourse without Ember. I had Ember running
-right there in the other window.
-
-I tested that separately with the Ember build removed.
-
 The more I thought about it, though, if I could make Discourse
 look like anything I wanted, why the hell was I making it look
 like Reddit?
@@ -112,8 +106,6 @@ HTMX for things like navigation and liking posts.
 
 I was able to turn off JavaScript in the browser, log in and
 start a new topic in Discourse.
-
-I think that might be my favorite part of this entire experiment.
 
 Of course, once you've gone through the trouble of recreating
 vBulletin, you're really only a few shades of blue away from
@@ -214,11 +206,6 @@ each post, strips out the markup and sticks the text in a
 Luanti formspec. It's read-only, shows the first page of
 public posts and has a refresh button.
 
-There's something particularly entertaining to me about
-spending all this time figuring out how to make it easier
-to build a custom UI for a forum and ending up with a
-bulletin board.
-
 ## Where do you put the forum?
 
 If you'd asked me a few days ago where I'd put a forum for
@@ -226,7 +213,7 @@ a game, I probably would have said `forum.example.com`.
 
 I'd still put it there.
 
-I'd also put it in the town square.
+But now, I'd also put it in the town square.
 
 The part I find interesting is how little of Discourse I
 needed in the game for that to be useful. I don't particularly

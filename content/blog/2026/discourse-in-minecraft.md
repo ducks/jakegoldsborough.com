@@ -53,10 +53,14 @@ where I can set `DISCOURSE_HEADLESS=true` at build time and at
 runtime and serve my own frontend. Leave it unset and you get
 the usual Discourse application.
 
-I also started working on a set of versioned JSON:API endpoints
-for the things I'd need to do as a regular user of the forum.
-Who's logged in? Which categories can I see? Can I reply to this
-topic? Has anyone said anything since I opened it?
+Conveniently for me, Loïc Guitaut had already built
+[JSON:API Kit](https://github.com/discourse/discourse/pull/42306)
+into Discourse and added support for
+[API versioning](https://github.com/discourse/discourse/pull/43084).
+
+I used that work in my fork to answer some fairly mundane
+questions. Who's logged in? Which categories can I see? Can I
+reply to this topic? Has anyone said anything since I opened it?
 
 At some point I was going to have to build a frontend.
 
@@ -197,7 +201,7 @@ it's a pretty convenient way to identify a particular forum
 post in a video game.
 
 The whole conversation is topic 43 in my local Discourse
-database. Here's the request the game makes to get it.
+database. Here's how the game requests it from my fork.
 
 ```http
 GET /api/discussions/43?include=posts HTTP/1.1

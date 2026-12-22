@@ -1,7 +1,7 @@
 ---
 title: "Airports V2, Part 4: I Saved One Whole Second"
 description: "I made two planes 112 seconds late, saved a second at PDX, and finally got Shadow Tower to tell me exactly how I broke the airport."
-date: 2026-12-21
+date: 2026-12-22
 taxonomies:
   tags:
     - ai
@@ -11,13 +11,13 @@ taxonomies:
 extra:
   advent:
     year: 2026
-    day: 21
+    day: 22
   series:
     - "Airports V2"
     - "I can't believe it's not engineering! 24 days of Jake"
 ---
 
-I made the airport faster.
+I made my pretend airport faster.
 
 By one second.
 
@@ -43,29 +43,29 @@ until it leaves my little simulated world. A departure pushes back, taxis,
 takes off, and flies out to a handoff point. I add up those times for all six
 flights. A second here is a simulated second.
 
-The first schedule took 3,648 seconds that way. Holding the departure at C14
+The first schedule came to 3,648 seconds. Holding the departure at C14
 for 15 seconds brought it down to 3,647. Both runs finished at tick 889.
 
 I have the event history for each flight, so I went back and compared when
 they reached the handoff point. Three of them changed.
 
-| Flight from | Original | With C14 held |
-| --- | ---: | ---: |
-| C14 | 440 | 552 |
-| C10 | 552 | 664 |
-| C20 | 664 | 439 |
+![Handoff order before and after holding C14. C20 moves from fourth to second, passing C10 and C14. C18, C16 and C12 finish at the same times in both runs.](/images/2026/shadow-tower/part-four/handoffs.svg)
 
-C20 got out 225 seconds earlier.
+*Each line follows one flight. The numbers are simulated seconds from the
+start of the run. All six flights were eligible to leave at tick zero.*
 
-C14 and C10 each got out 112 seconds later.
+C20 went from 664 to 439. It got out 225 seconds earlier.
+
+C14 went from 440 to 552. C10 went from 552 to 664. Each of them got out
+112 seconds later.
 
 225 - 112 - 112 = 1.
 
 I think I know which flight I'd like to be on.
 
-The part I like about this is C10. I didn't ask the controller to hold C10.
-I didn't change its release time or give it a longer taxi route. I asked it
-to leave somebody else at the gate for a few seconds.
+C10 is the one that got me. I didn't ask the controller to hold C10.
+I didn't change its release time or give it a longer taxi route. I left
+somebody else at the gate for a few seconds.
 
 So now there's a limit I can put on how much later *any* flight is allowed
 to finish compared to the original schedule. That includes the poor bastard
@@ -124,7 +124,8 @@ the best one. Then I added another departure and another arrival.
 This is apparently how I test software now.
 
 Something neat happened. In the original run, the first arrival had already
-been cleared to land while it was circling. It owned the runway. There was
+been cleared to land while it was circling. In my simulation that reserves
+the runway immediately, even if the plane has most of a lap left to fly. There was
 no takeoff at tick 30 for the scheduler to do anything about.
 
 Once I fixed the first decision, there was.
@@ -138,19 +139,23 @@ I can try letting the departure go, try waiting for the arrival, and run the
 rest of the schedule from there. Once I pick one, I look for the next
 conflict in the schedule I just created.
 
-| Four fictional flights | Combined time | Last flight finished |
+| Four fictional flights | Total | Last finish |
 | --- | ---: | ---: |
 | Change the priority order | 588 | 220 |
 | Leave one gap | 245 | 220 |
 | Look again after each decision | 72 | 46 |
 
-Those are ticks. I'm counting arrivals through parking and departures through
-handoff. The worst delay I gave any one flight was seven ticks. Change that limit to six and I get the original schedule back.
+Again, those are ticks. The middle column adds up the time each flight spent
+in the simulation, through parking for arrivals and handoff for departures.
+The last column tells me when I can go home.
+
+I let each flight finish up to seven ticks later than it did in the original
+schedule. Change that limit to six and I get the original schedule back.
 
 I built a particularly friendly example for a program that knows when the
 next plane is coming. I gave it the schedule.
 
-How'd it do with the actual mapped routes?
+How'd it do with the routes I mapped at PDX?
 
 Six departures, two arrivals, 12 priority orders, and one opportunity to
 leave a gap. Same result as the original script. Everybody finished by tick
@@ -179,8 +184,8 @@ I keep coming back to that comparison. If I want to say the model made a
 particularly good decision, I'd like to know how much code it takes to make
 the same decision without it.
 
-Also, I now have a fairly specific follow-up question for a controller that
-tells me it saved a second.
+And if it tells me it saved a second, I'd like to have a word with the
+pilot at C10.
 
 ## How many planes can I put in this thing?
 
@@ -194,17 +199,20 @@ were going.
 
 Thirteen broke it.
 
-At tick 1387, an aircraft taxiing out from C12 and an aircraft taxiing in
-were both stopped. Here's what each one needed to move.
+At tick 1387, the second departure from C12 was waiting for a little
+square of pavement called `taxi/5/71`. The first incoming flight had it
+reserved.
 
-| Flight | Waiting for | Reserved by |
-| --- | --- | --- |
-| FLIGHT_C12_W1 | `taxi/5/71` | INBOUND_1 |
-| INBOUND_1 | `taxi/5/70` | FLIGHT_C12_W1 |
+Fine. What was the incoming flight waiting for?
 
-Those are two little squares of my simulated airport. The names are grid
-coordinates. Please don't ask anybody at PDX for directions to taxi slash
-five slash seventy-one.
+`taxi/5/70`.
+
+Who had that one?
+
+The second departure from C12.
+
+Those are grid coordinates. Please don't ask anybody at PDX for directions
+to taxi slash five slash seventy-one.
 
 In Part 3 I reserved the whole trip from the runway to the stand before
 letting an arrival land. I've since relaxed that. The plane still needs its
@@ -216,12 +224,22 @@ That lets a line of planes taxi along the same route. It also let these two
 get close enough that each needed a piece of the other one's reservation
 to continue.
 
-I can wait a very long time for that to sort itself out.
+In the last post I could tell you exactly when the parking spot would
+become available. Here I could run the clock all afternoon and neither
+plane would give up the square the other one needed.
 
 The simulator detects the circular wait and stops the run. I tried the
 scheduler that looks ahead for arriving aircraft too. Same two planes, same
-two squares, same tick. The runway planner had done about as much as it was
-going to do for a traffic jam on a taxiway.
+two squares, same tick.
+
+So I did the obvious thing and added three more planes.
+
+At sixteen flights I got stuck at tick 1387 again. This time the plane
+waiting for the arrival had come from C16. I tried spacing the departure
+batches 900 seconds apart instead of 90. That got me a different pair of
+squares and a plane from C20. They got stuck at tick 987.
+
+I had successfully made the airport break 400 seconds faster.
 
 This tells me something about my routes, the space I reserve around a plane,
 and the order I let these particular flights move. It would be a little
@@ -236,8 +254,8 @@ version of PDX. I can also tell you how to make a perfectly ordinary piece
 of software leave two of them staring at each other indefinitely.
 
 When I started Shadow Tower I wanted to hear the controller talk to the
-pilots. I was pretty excited when I got a computer to ask another
-computer for permission to leave a parking spot.
+pilots. I was pretty excited when I got a computer to ask another computer
+for permission to leave a parking spot.
 
 Now I want to back up the simulation a few minutes, leave one of those
 planes where it was, and see if I can get both of them home.

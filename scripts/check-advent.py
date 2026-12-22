@@ -109,6 +109,9 @@ PRIVATE_ADVENT_SENTINEL body
     post('"six"')
     build("Advent metadata requires")
     post(24, published=f"{date.today().year + 1}-12-24")
-    build("Future Advent articles must remain drafts")
+    build()
+    calendar = (output / "blog/2026/advent-calendar/index.html").read_text()
+    require("<h2>PRIVATE_ADVENT_SENTINEL</h2>" in calendar,
+            "Future-dated, untagged Advent article missing from calendar")
 
 print("Advent checks passed: vendor integrity, 24 doors, progress, independent series, draft privacy, duplicates, invalid days and future publication.")

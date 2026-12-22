@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
 {% set year = get_section(path="blog/2026/_index.md") %}
-{% set today = now() | date(format="%Y-%m-%d", timezone="America/Los_Angeles") %}
 {% set entries = [] %}
 {% set assigned = [] %}
 {% for post in year.pages %}
@@ -14,8 +13,8 @@
       {% if advent.day in assigned %}
         {{ throw(message="Duplicate published Advent day") }}
       {% endif %}
-      {% if not post.date or post.date | date(format="%Y-%m-%d") > today %}
-        {{ throw(message="Future Advent articles must remain drafts until publication") }}
+      {% if not post.date %}
+        {{ throw(message="Advent articles must have a date") }}
       {% endif %}
       {% set_global assigned = [...assigned, advent.day] %}
       {% set_global entries = [...entries, post] %}

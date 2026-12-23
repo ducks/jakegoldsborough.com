@@ -124,12 +124,8 @@ the software.
 That's incredibly useful, provided the people maintaining the
 software can consistently make that distinction.
 
-A date doesn't require me to make that decision. It tells you
+A date doesn't require me to make that decision. It just tells you
 when I released the software.
-
-It doesn't tell you whether it's safe to upgrade.
-
-I find that distinction appealing for some projects.
 
 ## The Cost of Being Compatible
 

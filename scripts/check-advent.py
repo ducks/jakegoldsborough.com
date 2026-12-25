@@ -63,7 +63,8 @@ with tempfile.TemporaryDirectory(prefix="advent-build-") as temp:
 
     advent_series = "I can't believe it's not engineering! 24 days of Jake series"
     for slug in ["advent-of-jake", "shadow-tower-part-one", "engineering-squared",
-                 "rip-hawk-tui", "horseai-a-stable-business-model", "advent-of-anything"]:
+                 "rip-hawk-tui", "horseai-a-stable-business-model", "advent-of-anything",
+                 "joy-of-building"]:
         article = (output / f"blog/2026/{slug}/index.html").read_text()
         sections = {unescape(label): body for label, body in re.findall(
             r'<aside class="post-series" aria-label="([^"]+)">(.*?)</aside>', article, re.S)}
@@ -108,6 +109,8 @@ PRIVATE_ADVENT_SENTINEL body
     build("Advent metadata requires")
     post('"six"')
     build("Advent metadata requires")
+    # Replace the finale only in the temporary site so day 24 stays unique.
+    (site / "content/blog/2026/joy-of-building.md").unlink()
     post(24, published=f"{date.today().year + 1}-12-24")
     build()
     calendar = (output / "blog/2026/advent-calendar/index.html").read_text()

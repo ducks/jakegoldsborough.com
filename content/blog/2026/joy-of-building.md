@@ -11,6 +11,7 @@ extra:
   advent:
     year: 2026
     day: 24
+  series: "I can't believe it's not engineering! 24 days of Jake"
 ---
 
 Welp, we made it.

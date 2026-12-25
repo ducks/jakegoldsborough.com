@@ -2,10 +2,11 @@
 title: "The Joy of Building Things Nobody Asked For"
 description: "24 days of projects, bad jokes, questionable domain purchases, and a reminder that engineering can just be fun."
 date: 2026-12-24
-tags:
-  - engineering
-  - personal
-  - advent-of-jake
+taxonomies:
+  tags:
+    - engineering
+    - fun
+    - writing
 extra:
   advent:
     year: 2026

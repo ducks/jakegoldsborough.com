@@ -52,18 +52,22 @@ states. Keep topic links inside `.tags`; calendar navigation uses its own
 
 ## GitHub archive
 
-The sibling `github-yearly-summary` checkout generates the entire
-`static/github/` tree. Zola copies it unchanged. From the site root, run
-the following with the public GitHub account to refresh the current year
-and add missing years.
+Zola renders `/github/` with `templates/github.html`. It reads the raw
+index from `data/github.html` and reuses the SVG contribution calendars
+embedded in the annual reports. Keep the raw index outside `static/`
+so it cannot replace the site's page.
+
+From the site root, refresh the public reports in a temporary copy first.
+Use `--index-only` in place of `--all --update` for an offline rebuild.
 
 ```sh
+set -e
+archive=$(mktemp -d)
+cp -R static/github/. "$archive/"
 cargo run --locked --manifest-path ../github-yearly-summary/Cargo.toml -- \
-  --all --update --no-open --config github-archive.toml -o static/github
+  --all --update --raw --no-open -u ducks -o "$archive"
+cp "$archive/index.html" data/github.html
+cp -R "$archive"/[0-9][0-9][0-9][0-9] static/github/
 zola build
 python3 scripts/check-site.py
 ```
-
-For offline layout changes, replace `--all --update` with `--index-only`.
-Review the generated files before committing. Each annual page carries
-the summary used to rebuild the index.

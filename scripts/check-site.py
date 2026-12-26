@@ -53,6 +53,8 @@ index = Page(archive / "index.html")
 linked = {link["href"] for link in index.links if re.fullmatch(r"\d{4}/index\.html", link.get("href", ""))}
 reports = {p.relative_to(archive).as_posix() for p in archive.glob("[0-9][0-9][0-9][0-9]/index.html")}
 require(reports, "GitHub archive has no annual reports")
+require(index.html.count('<svg class="heat"') == len(reports), "Missing GitHub contribution calendars")
+require("Public activity only" in index.html, "Expected a public GitHub archive")
 require(linked == reports, f"GitHub archive links and reports differ: {linked ^ reports}")
 for href in sorted(reports):
     report = archive / href

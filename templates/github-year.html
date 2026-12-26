@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+{% set y = load_data(path="data/github/" ~ page.slug ~ ".json") %}
+<link rel="stylesheet" href="{{ get_url(path='css/github.css', cachebust=true) }}">
+<section class="github-years gh-report">
+  <div class="gh-switch">
+    <a href="/github/">All years</a>
+    {% if y.previous %}<a href="/github/{{ y.previous }}/">← {{ y.previous }}</a>{% endif %}
+    {% if y.next %}<a href="/github/{{ y.next }}/">{{ y.next }} →</a>{% endif %}
+  </div>
+  <h1>{{ y.year }} on GitHub</h1>
+  <div class="github-key">
+    <span>@{{ y.login }} · Public activity{% if y.through %} through {{ y.through | date(format="%B %e") }}{% endif %}</span>
+    <span>Less <svg viewBox="0 0 49 9" aria-hidden="true">{% for i in range(end=5) %}<rect x="{{ i * 10 }}" width="9" height="9" class="h{{ i }}"/>{% endfor %}</svg> More</span>
+  </div>
+  {{ y.heat | safe }}
+  <dl class="gh-totals">
+    <div><dt>Contributions</dt><dd>{{ y.total_label }}</dd></div>
+    <div><dt>Commits</dt><dd>{{ y.commits_label }}</dd></div>
+    <div><dt>Repositories</dt><dd>{{ y.repo_count }}</dd></div>
+    <div><dt>Active days</dt><dd>{{ y.active_days }}</dd></div>
+  </dl>
+  {% if y.total %}
+  <h2>Contributions by month</h2>
+  {% set months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"] %}
+  <div class="gh-bars">
+    {% for n in y.months %}
+      <div><b>{{ n }}</b><i {% if not n %}class="empty"{% endif %} style="height:calc(100% * {{ n }} / {{ y.month_peak }})"></i><span>{{ months[loop.index0] }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="gh-highlights">
+    {% if y.busiest %}<span>Peak day <b>{{ y.busiest[0] | date(format="%b %e") }}</b> · {{ y.busiest[1] }} contributions</span>{% endif %}
+    {% if y.streak %}<span>Longest streak <b>{{ y.streak.length }} day{% if y.streak.length != 1 %}s{% endif %}</b></span>{% endif %}
+  </div>
+  {% else %}
+  <p>GitHub recorded no public contributions for this year.</p>
+  {% endif %}
+  <div class="gh-columns">
+    {% if y.contributed %}
+      {{ <github_ranking title="Top repositories" rows={y.contributed} note="Commits, pull requests, issues and reviews" links={true} /> }}
+    {% endif %}
+    {% if y.languages %}
+      {{ <github_ranking title="Languages" rows={y.languages} note="Commits by repository language" links={false} /> }}
+    {% endif %}
+    {% if y.pull_requests or y.issues or y.reviews %}
+      <section>
+        <h2>Collaboration</h2>
+        <dl class="gh-list">
+          <div><dt>Pull requests opened</dt><dd>{{ y.pull_requests }}</dd></div>
+          <div><dt>Pull requests merged</dt><dd>{{ y.merged_pull_requests }}</dd></div>
+          <div><dt>Issues opened</dt><dd>{{ y.issues }}</dd></div>
+          <div><dt>Reviews</dt><dd>{{ y.reviews }}</dd></div>
+        </dl>
+      </section>
+    {% endif %}
+    {% if y.projects %}
+      {{ <github_ranking title="Other projects" rows={y.projects} note="Merged pull requests outside my account" links={true} /> }}
+    {% endif %}
+    {% if y.logged_commits %}
+      <section>
+        <h2>Commit timing</h2>
+        <small>Default branches, in local commit time</small>
+        {% set weekdays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] %}
+        <div class="gh-bars">
+          {% for n in y.weekdays %}
+            <div><b>{{ n }}</b><i {% if not n %}class="empty"{% endif %} style="height:calc(100% * {{ n }} / {{ y.weekday_peak }})"></i><span>{{ weekdays[loop.index0] }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="gh-hours">
+          {% for n in y.hours %}
+            <i title="{{ loop.index0 }}:00 · {{ n }} commits" style="height:calc(100% * {{ n }} / {{ y.hour_peak }})"></i>
+          {% endfor %}
+        </div>
+        <div class="github-key"><span>00:00</span><span>12:00</span><span>23:00</span></div>
+      </section>
+    {% endif %}
+    {% if y.words %}
+      {{ <github_ranking title="Commit messages" rows={y.words} note="Most common first words" links={false} /> }}
+    {% endif %}
+    {% if y.stars or y.forks or y.releases or y.downloads %}
+      <section>
+        <h2>Stars and releases</h2>
+        <dl class="gh-list">
+          <div><dt>New stars</dt><dd>{{ y.stars }}{% if y.stars_capped %}+{% endif %}</dd></div>
+          <div><dt>New forks</dt><dd>{{ y.forks }}{% if y.forks_capped %}+{% endif %}</dd></div>
+          <div><dt>Releases</dt><dd>{{ y.releases }}</dd></div>
+          <div><dt>Release downloads</dt><dd>{{ y.downloads }}</dd></div>
+        </dl>
+        {% if y.downloads %}<small>Downloads to date for releases published in {{ y.year }}.</small>{% endif %}
+      </section>
+    {% endif %}
+    {% if y.starred_repos %}
+      {{ <github_ranking title="Most starred" rows={y.starred_repos} note="New stars this year" links={true} /> }}
+    {% endif %}
+    {% if y.downloaded_repos %}
+      {{ <github_ranking title="Most downloaded" rows={y.downloaded_repos} note="Release file downloads" links={true} /> }}
+    {% endif %}
+  </div>
+  <button type="button" class="button" id="save-year" data-year="{{ y.year }}" hidden>Save summary as PNG</button>
+  <script defer src="{{ get_url(path='js/github-card.js', cachebust=true) }}"></script>
+  <p class="github-credit"><a href="/github/">All years</a> · Generated with <a href="https://github.com/ducks/github-yearly-summary">github-yearly-summary</a></p>
+</section>
+{% endblock %}

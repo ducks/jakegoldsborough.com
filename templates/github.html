@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ get_url(path='css/github.css', cachebust=true) }}">
+{% set raw = load_data(path="data/github.html", format="plain") %}
+{% set rows = raw | split(pat="<tbody>") | last | split(pat="</tbody>") | first | split(pat="</tr>") %}
+<section class="github-years">
+  <h1>{{ section.title }}</h1>
+  <p>I've been <a href="https://github.com/ducks">@ducks</a> on GitHub since June 2011.
+    Pick a year to see what I worked on.</p>
+  <div class="github-key">
+    <span>{{ raw | split(pat="<p>Activity ") | last | split(pat="</p>") | first | replace(from="through ", to="Through ") }}</span>
+    <span>Less <svg viewBox="0 0 49 9" aria-hidden="true">{% for i in range(end=5) %}<rect x="{{ i * 10 }}" width="9" height="9" class="h{{ i }}"/>{% endfor %}</svg> More</span>
+  </div>
+  <table>
+    <thead><tr><th>Year</th><th>Daily contributions</th><th>Commits</th><th>Repos</th><th>Active days</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      {% if "<td>" in row %}
+        {% set year = row | split(pat='href="') | last | split(pat="/") | first %}
+        {% set report = load_data(path="data/github/" ~ year ~ ".json") %}
+        <tr><th scope="row"><a href="/github/{{ year }}/">{{ year }}</a>
+          {% if "In progress" in row %}<small>In progress</small>{% endif %}
+        </th>
+        <td>{{ report.heat | safe }}</td>
+        {{ row | split(pat="</th>") | last | safe }}</tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="github-credit">Generated with <a href="https://github.com/ducks/github-yearly-summary">github-yearly-summary</a>.</p>
+</section>
+{% endblock %}

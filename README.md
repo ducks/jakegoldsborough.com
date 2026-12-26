@@ -49,3 +49,23 @@ Use `<a class="button" href="…">` for prominent navigation and
 `static/css/buttons.css` and includes hover, keyboard focus and disabled-button
 states. Keep topic links inside `.tags`; calendar navigation uses its own
 `.advent-navigation` layout and the shared button class.
+
+## GitHub archive
+
+The site renders the raw index and yearly reports with Zola. Keep the
+generator output outside the site. Files in `static/github/` would overwrite
+the rendered pages. From the site root, refresh the local public archive
+and import its summaries and SVG calendars with these commands.
+
+```sh
+archive=../github-yearly-summary/target/ducks-public-archive
+cargo run --locked --manifest-path ../github-yearly-summary/Cargo.toml -- \
+  --all --update --raw --no-open -o "$archive"
+python3 scripts/import-github.py "$archive"
+zola build
+python3 scripts/check-site.py
+```
+
+Use `--index-only` instead of `--all --update` for an offline rebuild
+with existing reports. Commit the imported files in `content/github/`,
+`data/github/` and `data/github.html` with the site.

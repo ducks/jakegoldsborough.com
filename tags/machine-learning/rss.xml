@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - machine-learning</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/machine-learning/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Murmur: Putting AI in Charge of AI Research</title>
+          <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/murmur/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/murmur/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/murmur/">&lt;p&gt;What happens if you give an AI a research question instead of a software
+engineering task?&lt;/p&gt;
+&lt;p&gt;And what happens if you let it keep asking questions?&lt;/p&gt;
+&lt;p&gt;I&#39;ve spent a good portion of this year building tools that sit somewhere
+between AI models and the work we ask them to do. Agent harnesses,
+evaluation frameworks, orchestration tools, and all the other plumbing
+that makes these things useful.&lt;/p&gt;
+&lt;p&gt;At some point, I became interested in the models themselves.&lt;/p&gt;
+&lt;p&gt;Not which model is best at writing Rust or how quickly I can serve
+inference requests, but how these things actually learn, remember,
+adapt, and represent information.&lt;/p&gt;
+&lt;p&gt;I&#39;m a software engineer, not a machine learning researcher. Fortunately,
+being woefully underqualified has never stopped me from starting a
+repository.&lt;/p&gt;
+&lt;p&gt;Enter &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur&quot;&gt;Murmur&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;a-little-less-attention&quot;&gt;A Little Less Attention&lt;/h2&gt;
+&lt;p&gt;Transformers are obviously quite good at what they do. But I&#39;ve been
+curious about other ways we might approach some of the underlying
+problems that machine learning architectures attempt to solve.&lt;/p&gt;
+&lt;p&gt;What would happen if we built a network of relatively simple units
+that maintained their own state, communicated with one another, and
+potentially modified their connections over time?&lt;/p&gt;
+&lt;p&gt;Could useful behavior emerge from those interactions?&lt;/p&gt;
+&lt;p&gt;Could a system learn something new without overwriting what it had
+previously learned?&lt;/p&gt;
+&lt;p&gt;Could it determine when its current representation was insufficient
+and that it needed a new one?&lt;/p&gt;
+&lt;p&gt;These aren&#39;t particularly new questions. There are decades of research
+into recurrent networks, reservoir computing, Hebbian learning,
+structural plasticity, and other approaches to these problems.&lt;/p&gt;
+&lt;p&gt;Murmur started as a way for me to explore some of these ideas through
+small, inspectable experiments written in Rust.&lt;/p&gt;
+&lt;p&gt;The initial experiment was deliberately simple. A network of 128 units
+would receive a signal, some intervening inputs, and then attempt to
+recall the original signal.&lt;/p&gt;
+&lt;p&gt;It worked.&lt;/p&gt;
+&lt;p&gt;Unfortunately, it also worked when the connections between the units
+were removed.&lt;/p&gt;
+&lt;p&gt;Well, shit.&lt;/p&gt;
+&lt;h2 id=&quot;the-importance-of-being-wrong&quot;&gt;The Importance of Being Wrong&lt;/h2&gt;
+&lt;p&gt;That first experiment is a pretty good illustration of why Murmur
+became something more than a collection of experimental models.&lt;/p&gt;
+&lt;p&gt;It&#39;s relatively easy to build something that produces an interesting
+result. It&#39;s considerably harder to establish why it produced that
+result.&lt;/p&gt;
+&lt;p&gt;In this case, the individual units were capable of retaining enough
+information in their own state to solve the task. The graph that I
+was interested in investigating wasn&#39;t actually necessary.&lt;/p&gt;
+&lt;p&gt;Other experiments explored distributing memories across multiple
+smaller graphs rather than storing everything in one larger graph.&lt;/p&gt;
+&lt;p&gt;In one sequence completion experiment, the results looked like this:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Approach&lt;/th&gt;&lt;th&gt;Accuracy&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Single 256-unit graph&lt;/td&gt;&lt;td&gt;46%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Four routed 128-unit graphs&lt;/td&gt;&lt;td&gt;76%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Direct lookup&lt;/td&gt;&lt;td&gt;98%&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The distributed approach looked promising until you considered that
+the glorified lookup table comfortably beat both of them.&lt;/p&gt;
+&lt;p&gt;The four smaller graphs also benefited from an external routing
+mechanism and had more individual units, despite having similar
+connection storage requirements.&lt;/p&gt;
+&lt;p&gt;There are a lot of opportunities to draw the wrong conclusions from
+perfectly accurate numbers.&lt;/p&gt;
+&lt;p&gt;And there are a lot of opportunities for an AI agent to help you draw
+those conclusions with an alarming degree of confidence.&lt;/p&gt;
+&lt;h2 id=&quot;automated-research&quot;&gt;Automated Research&lt;/h2&gt;
+&lt;p&gt;As I continued experimenting, I started to notice that the research
+process itself was something that could be engineered.&lt;/p&gt;
+&lt;p&gt;The general workflow was relatively consistent:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Formulate a hypothesis.&lt;/li&gt;
+&lt;li&gt;Design an experiment that could disprove it.&lt;/li&gt;
+&lt;li&gt;Implement the experiment.&lt;/li&gt;
+&lt;li&gt;Establish appropriate baselines and controls.&lt;/li&gt;
+&lt;li&gt;Run the experiment.&lt;/li&gt;
+&lt;li&gt;Analyze the results.&lt;/li&gt;
+&lt;li&gt;Decide what to investigate next.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;That sounds suspiciously like something I could build a tool for.&lt;/p&gt;
+&lt;p&gt;Murmur has since evolved into a toolkit for conducting these kinds
+of experiments, with a research coordinator that allows agents to
+participate in the process.&lt;/p&gt;
+&lt;p&gt;An autonomous research campaign can now:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Have Codex propose and implement a candidate model.&lt;/li&gt;
+&lt;li&gt;Isolate each candidate in its own Git worktree.&lt;/li&gt;
+&lt;li&gt;Evaluate it against an existing, separate implementation.&lt;/li&gt;
+&lt;li&gt;Allocate development and evaluation seeds.&lt;/li&gt;
+&lt;li&gt;Record hypotheses, source revisions, metrics, logs, and failures.&lt;/li&gt;
+&lt;li&gt;Have a separate agent review the evidence.&lt;/li&gt;
+&lt;li&gt;Carry findings into subsequent rounds of experimentation.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There&#39;s also a research memory system that allows findings from earlier
+experiments and campaigns to inform future work.&lt;/p&gt;
+&lt;p&gt;I don&#39;t want an agent to spend the next six hours rediscovering why
+something it tried yesterday didn&#39;t work.&lt;/p&gt;
+&lt;p&gt;That&#39;s my job.&lt;/p&gt;
+&lt;p&gt;The idea is to provide the agent with enough freedom to explore a
+problem while keeping the evaluation process constrained and
+inspectable.&lt;/p&gt;
+&lt;p&gt;The agent shouldn&#39;t be able to redefine success every time it fails
+to achieve it.&lt;/p&gt;
+&lt;h2 id=&quot;weight-watching&quot;&gt;Weight Watching&lt;/h2&gt;
+&lt;p&gt;One of the more interesting branches of Murmur is something called
+WeightLab.&lt;/p&gt;
+&lt;p&gt;When we talk about AI programming, we&#39;re generally talking about
+models generating or modifying source code.&lt;/p&gt;
+&lt;p&gt;But what if we let them modify the parameters of another model
+instead?&lt;/p&gt;
+&lt;p&gt;Rather than producing a Python function or a Rust struct, the agent
+proposes changes to the numerical values that determine the behavior
+of a small neural network.&lt;/p&gt;
+&lt;p&gt;In some of the experiments, the candidate receives the current weights
+and feedback from previously evaluated changes. It then proposes
+another change, which is independently scored by the evaluator.&lt;/p&gt;
+&lt;p&gt;There are comparisons against random mutation, evolutionary search,
+gradient-based updates, and ordinary coordinate search.&lt;/p&gt;
+&lt;p&gt;Eventually, the experiments also moved toward having agents develop
+the strategies used to manipulate the weights, rather than requiring
+a language model to propose every individual adjustment.&lt;/p&gt;
+&lt;p&gt;There&#39;s an interesting distinction there.&lt;/p&gt;
+&lt;p&gt;Instead of using AI as the optimizer, we&#39;re using AI to write the
+optimizer.&lt;/p&gt;
+&lt;p&gt;Engineering squared strikes again.&lt;/p&gt;
+&lt;h2 id=&quot;what-has-it-actually-found&quot;&gt;What Has It Actually Found?&lt;/h2&gt;
+&lt;p&gt;A recent WeightLab replication compared a feedback-directed coordinate
+search strategy with ordinary coordinate search across 30 fresh
+rotated-XOR tasks.&lt;/p&gt;
+&lt;p&gt;Both approaches received 50 scored queries per task.&lt;/p&gt;
+&lt;p&gt;The feedback-directed strategy reached approximately 63.8% accuracy,
+compared with 60.8% for ordinary coordinate search.&lt;/p&gt;
+&lt;p&gt;Not exactly the birth of artificial general intelligence, but an
+interesting enough result to investigate further.&lt;/p&gt;
+&lt;p&gt;Subsequent experiments attempted to isolate which parts of the
+strategy were responsible for the improvement.&lt;/p&gt;
+&lt;p&gt;One particularly useful observation was that reversing a successful
+weight adjustment could effectively waste a query. Simply allocating
+that query to another coordinate was beneficial compared with doing
+nothing.&lt;/p&gt;
+&lt;p&gt;That raised another question. Was the feedback-directed search
+actually benefiting from an interesting new mechanism, or was it
+just making better use of its evaluation budget?&lt;/p&gt;
+&lt;p&gt;The latest experiments have been investigating step sizes and decay
+schedules across hundreds of synthetic tasks.&lt;/p&gt;
+&lt;p&gt;Some results have been positive. Others have been inconclusive.&lt;/p&gt;
+&lt;p&gt;One study that improved adaptation across repeated changes still
+failed its intended success criterion because it caused too many
+unnecessary changes under stationary conditions.&lt;/p&gt;
+&lt;p&gt;It got better at one thing and worse at another.&lt;/p&gt;
+&lt;p&gt;That&#39;s worth knowing, too.&lt;/p&gt;
+&lt;p&gt;I&#39;ve tried to keep the research documentation explicit about the
+difference between an observation, a hypothesis, and a conclusion.&lt;/p&gt;
+&lt;p&gt;A result being reproducible doesn&#39;t necessarily make its
+interpretation correct.&lt;/p&gt;
+&lt;h2 id=&quot;research-as-code&quot;&gt;Research as Code&lt;/h2&gt;
+&lt;p&gt;One of the things I particularly like about this project is that the
+research lives alongside the code.&lt;/p&gt;
+&lt;p&gt;There are experiment definitions, configurations, raw results,
+analysis scripts, and reproduction instructions.&lt;/p&gt;
+&lt;p&gt;There are records of hypotheses that failed, why they failed, and
+what we might want to investigate as a result.&lt;/p&gt;
+&lt;p&gt;The intent is for someone to be able to inspect the evidence rather
+than simply take my word, or an AI&#39;s word, for it.&lt;/p&gt;
+&lt;p&gt;Coming from an infrastructure background, I find this approach
+particularly appealing.&lt;/p&gt;
+&lt;p&gt;We already have a lot of tools for describing desired system state,
+running repeatable processes, verifying behavior, and preserving
+artifacts.&lt;/p&gt;
+&lt;p&gt;Why shouldn&#39;t we apply some of those same principles to experimental
+research?&lt;/p&gt;
+&lt;p&gt;Infrastructure as code.&lt;/p&gt;
+&lt;p&gt;Research as code.&lt;/p&gt;
+&lt;p&gt;Eventually, perhaps, research infrastructure as code.&lt;/p&gt;
+&lt;p&gt;That last one&#39;s probably just NixOS with extra steps.&lt;/p&gt;
+&lt;h2 id=&quot;are-we-there-yet&quot;&gt;Are We There Yet?&lt;/h2&gt;
+&lt;p&gt;No.&lt;/p&gt;
+&lt;p&gt;Murmur hasn&#39;t produced a new general-purpose machine learning
+architecture. WeightLab hasn&#39;t demonstrated that LLMs are better
+optimizers than conventional approaches.&lt;/p&gt;
+&lt;p&gt;The experiments are intentionally small, largely synthetic, and
+limited in what they can establish.&lt;/p&gt;
+&lt;p&gt;Even the automated research process has limitations. An agent can
+misinterpret evidence, design a terrible experiment, or spend an
+unreasonable number of tokens investigating something that could
+have been settled with a little algebra.&lt;/p&gt;
+&lt;p&gt;Having another agent review its work doesn&#39;t magically solve those
+problems, either.&lt;/p&gt;
+&lt;p&gt;But I think there&#39;s something interesting in giving individuals the
+tools to conduct these kinds of experiments.&lt;/p&gt;
+&lt;p&gt;I don&#39;t have a research laboratory. I don&#39;t have a cluster of H100s.
+I don&#39;t have a doctorate.&lt;/p&gt;
+&lt;p&gt;I have some secondhand computers, an affinity for Rust, an unhealthy
+amount of curiosity, and apparently very little resistance to
+starting new projects.&lt;/p&gt;
+&lt;p&gt;Let&#39;s see where that gets me.&lt;/p&gt;
+&lt;h2 id=&quot;murmur&quot;&gt;Murmur&lt;/h2&gt;
+&lt;p&gt;The project is available on &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur&quot;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;If you&#39;re interested in the research itself, these are probably the
+best places to start:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/blob/main/RESEARCH.md&quot;&gt;The research notes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/blob/main/EXPERIMENTS.md&quot;&gt;The experiments&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/tree/main/toolkit&quot;&gt;The research toolkit&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/tree/main/toolkit/experiment-results/weightlab-small-step-01&quot;&gt;WeightLab&#39;s latest study&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I make no promises about finding the next big thing in machine
+learning.&lt;/p&gt;
+&lt;p&gt;For now, it&#39;s just a murmur.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>

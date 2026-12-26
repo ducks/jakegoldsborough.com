@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - llm</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/llm/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Murmur: Putting AI in Charge of AI Research</title>
+          <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/murmur/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/murmur/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/murmur/">&lt;p&gt;What happens if you give an AI a research question instead of a software
+engineering task?&lt;/p&gt;
+&lt;p&gt;And what happens if you let it keep asking questions?&lt;/p&gt;
+&lt;p&gt;I&#39;ve spent a good portion of this year building tools that sit somewhere
+between AI models and the work we ask them to do. Agent harnesses,
+evaluation frameworks, orchestration tools, and all the other plumbing
+that makes these things useful.&lt;/p&gt;
+&lt;p&gt;At some point, I became interested in the models themselves.&lt;/p&gt;
+&lt;p&gt;Not which model is best at writing Rust or how quickly I can serve
+inference requests, but how these things actually learn, remember,
+adapt, and represent information.&lt;/p&gt;
+&lt;p&gt;I&#39;m a software engineer, not a machine learning researcher. Fortunately,
+being woefully underqualified has never stopped me from starting a
+repository.&lt;/p&gt;
+&lt;p&gt;Enter &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur&quot;&gt;Murmur&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;a-little-less-attention&quot;&gt;A Little Less Attention&lt;/h2&gt;
+&lt;p&gt;Transformers are obviously quite good at what they do. But I&#39;ve been
+curious about other ways we might approach some of the underlying
+problems that machine learning architectures attempt to solve.&lt;/p&gt;
+&lt;p&gt;What would happen if we built a network of relatively simple units
+that maintained their own state, communicated with one another, and
+potentially modified their connections over time?&lt;/p&gt;
+&lt;p&gt;Could useful behavior emerge from those interactions?&lt;/p&gt;
+&lt;p&gt;Could a system learn something new without overwriting what it had
+previously learned?&lt;/p&gt;
+&lt;p&gt;Could it determine when its current representation was insufficient
+and that it needed a new one?&lt;/p&gt;
+&lt;p&gt;These aren&#39;t particularly new questions. There are decades of research
+into recurrent networks, reservoir computing, Hebbian learning,
+structural plasticity, and other approaches to these problems.&lt;/p&gt;
+&lt;p&gt;Murmur started as a way for me to explore some of these ideas through
+small, inspectable experiments written in Rust.&lt;/p&gt;
+&lt;p&gt;The initial experiment was deliberately simple. A network of 128 units
+would receive a signal, some intervening inputs, and then attempt to
+recall the original signal.&lt;/p&gt;
+&lt;p&gt;It worked.&lt;/p&gt;
+&lt;p&gt;Unfortunately, it also worked when the connections between the units
+were removed.&lt;/p&gt;
+&lt;p&gt;Well, shit.&lt;/p&gt;
+&lt;h2 id=&quot;the-importance-of-being-wrong&quot;&gt;The Importance of Being Wrong&lt;/h2&gt;
+&lt;p&gt;That first experiment is a pretty good illustration of why Murmur
+became something more than a collection of experimental models.&lt;/p&gt;
+&lt;p&gt;It&#39;s relatively easy to build something that produces an interesting
+result. It&#39;s considerably harder to establish why it produced that
+result.&lt;/p&gt;
+&lt;p&gt;In this case, the individual units were capable of retaining enough
+information in their own state to solve the task. The graph that I
+was interested in investigating wasn&#39;t actually necessary.&lt;/p&gt;
+&lt;p&gt;Other experiments explored distributing memories across multiple
+smaller graphs rather than storing everything in one larger graph.&lt;/p&gt;
+&lt;p&gt;In one sequence completion experiment, the results looked like this:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Approach&lt;/th&gt;&lt;th&gt;Accuracy&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Single 256-unit graph&lt;/td&gt;&lt;td&gt;46%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Four routed 128-unit graphs&lt;/td&gt;&lt;td&gt;76%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Direct lookup&lt;/td&gt;&lt;td&gt;98%&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The distributed approach looked promising until you considered that
+the glorified lookup table comfortably beat both of them.&lt;/p&gt;
+&lt;p&gt;The four smaller graphs also benefited from an external routing
+mechanism and had more individual units, despite having similar
+connection storage requirements.&lt;/p&gt;
+&lt;p&gt;There are a lot of opportunities to draw the wrong conclusions from
+perfectly accurate numbers.&lt;/p&gt;
+&lt;p&gt;And there are a lot of opportunities for an AI agent to help you draw
+those conclusions with an alarming degree of confidence.&lt;/p&gt;
+&lt;h2 id=&quot;automated-research&quot;&gt;Automated Research&lt;/h2&gt;
+&lt;p&gt;As I continued experimenting, I started to notice that the research
+process itself was something that could be engineered.&lt;/p&gt;
+&lt;p&gt;The general workflow was relatively consistent:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Formulate a hypothesis.&lt;/li&gt;
+&lt;li&gt;Design an experiment that could disprove it.&lt;/li&gt;
+&lt;li&gt;Implement the experiment.&lt;/li&gt;
+&lt;li&gt;Establish appropriate baselines and controls.&lt;/li&gt;
+&lt;li&gt;Run the experiment.&lt;/li&gt;
+&lt;li&gt;Analyze the results.&lt;/li&gt;
+&lt;li&gt;Decide what to investigate next.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;That sounds suspiciously like something I could build a tool for.&lt;/p&gt;
+&lt;p&gt;Murmur has since evolved into a toolkit for conducting these kinds
+of experiments, with a research coordinator that allows agents to
+participate in the process.&lt;/p&gt;
+&lt;p&gt;An autonomous research campaign can now:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Have Codex propose and implement a candidate model.&lt;/li&gt;
+&lt;li&gt;Isolate each candidate in its own Git worktree.&lt;/li&gt;
+&lt;li&gt;Evaluate it against an existing, separate implementation.&lt;/li&gt;
+&lt;li&gt;Allocate development and evaluation seeds.&lt;/li&gt;
+&lt;li&gt;Record hypotheses, source revisions, metrics, logs, and failures.&lt;/li&gt;
+&lt;li&gt;Have a separate agent review the evidence.&lt;/li&gt;
+&lt;li&gt;Carry findings into subsequent rounds of experimentation.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There&#39;s also a research memory system that allows findings from earlier
+experiments and campaigns to inform future work.&lt;/p&gt;
+&lt;p&gt;I don&#39;t want an agent to spend the next six hours rediscovering why
+something it tried yesterday didn&#39;t work.&lt;/p&gt;
+&lt;p&gt;That&#39;s my job.&lt;/p&gt;
+&lt;p&gt;The idea is to provide the agent with enough freedom to explore a
+problem while keeping the evaluation process constrained and
+inspectable.&lt;/p&gt;
+&lt;p&gt;The agent shouldn&#39;t be able to redefine success every time it fails
+to achieve it.&lt;/p&gt;
+&lt;h2 id=&quot;weight-watching&quot;&gt;Weight Watching&lt;/h2&gt;
+&lt;p&gt;One of the more interesting branches of Murmur is something called
+WeightLab.&lt;/p&gt;
+&lt;p&gt;When we talk about AI programming, we&#39;re generally talking about
+models generating or modifying source code.&lt;/p&gt;
+&lt;p&gt;But what if we let them modify the parameters of another model
+instead?&lt;/p&gt;
+&lt;p&gt;Rather than producing a Python function or a Rust struct, the agent
+proposes changes to the numerical values that determine the behavior
+of a small neural network.&lt;/p&gt;
+&lt;p&gt;In some of the experiments, the candidate receives the current weights
+and feedback from previously evaluated changes. It then proposes
+another change, which is independently scored by the evaluator.&lt;/p&gt;
+&lt;p&gt;There are comparisons against random mutation, evolutionary search,
+gradient-based updates, and ordinary coordinate search.&lt;/p&gt;
+&lt;p&gt;Eventually, the experiments also moved toward having agents develop
+the strategies used to manipulate the weights, rather than requiring
+a language model to propose every individual adjustment.&lt;/p&gt;
+&lt;p&gt;There&#39;s an interesting distinction there.&lt;/p&gt;
+&lt;p&gt;Instead of using AI as the optimizer, we&#39;re using AI to write the
+optimizer.&lt;/p&gt;
+&lt;p&gt;Engineering squared strikes again.&lt;/p&gt;
+&lt;h2 id=&quot;what-has-it-actually-found&quot;&gt;What Has It Actually Found?&lt;/h2&gt;
+&lt;p&gt;A recent WeightLab replication compared a feedback-directed coordinate
+search strategy with ordinary coordinate search across 30 fresh
+rotated-XOR tasks.&lt;/p&gt;
+&lt;p&gt;Both approaches received 50 scored queries per task.&lt;/p&gt;
+&lt;p&gt;The feedback-directed strategy reached approximately 63.8% accuracy,
+compared with 60.8% for ordinary coordinate search.&lt;/p&gt;
+&lt;p&gt;Not exactly the birth of artificial general intelligence, but an
+interesting enough result to investigate further.&lt;/p&gt;
+&lt;p&gt;Subsequent experiments attempted to isolate which parts of the
+strategy were responsible for the improvement.&lt;/p&gt;
+&lt;p&gt;One particularly useful observation was that reversing a successful
+weight adjustment could effectively waste a query. Simply allocating
+that query to another coordinate was beneficial compared with doing
+nothing.&lt;/p&gt;
+&lt;p&gt;That raised another question. Was the feedback-directed search
+actually benefiting from an interesting new mechanism, or was it
+just making better use of its evaluation budget?&lt;/p&gt;
+&lt;p&gt;The latest experiments have been investigating step sizes and decay
+schedules across hundreds of synthetic tasks.&lt;/p&gt;
+&lt;p&gt;Some results have been positive. Others have been inconclusive.&lt;/p&gt;
+&lt;p&gt;One study that improved adaptation across repeated changes still
+failed its intended success criterion because it caused too many
+unnecessary changes under stationary conditions.&lt;/p&gt;
+&lt;p&gt;It got better at one thing and worse at another.&lt;/p&gt;
+&lt;p&gt;That&#39;s worth knowing, too.&lt;/p&gt;
+&lt;p&gt;I&#39;ve tried to keep the research documentation explicit about the
+difference between an observation, a hypothesis, and a conclusion.&lt;/p&gt;
+&lt;p&gt;A result being reproducible doesn&#39;t necessarily make its
+interpretation correct.&lt;/p&gt;
+&lt;h2 id=&quot;research-as-code&quot;&gt;Research as Code&lt;/h2&gt;
+&lt;p&gt;One of the things I particularly like about this project is that the
+research lives alongside the code.&lt;/p&gt;
+&lt;p&gt;There are experiment definitions, configurations, raw results,
+analysis scripts, and reproduction instructions.&lt;/p&gt;
+&lt;p&gt;There are records of hypotheses that failed, why they failed, and
+what we might want to investigate as a result.&lt;/p&gt;
+&lt;p&gt;The intent is for someone to be able to inspect the evidence rather
+than simply take my word, or an AI&#39;s word, for it.&lt;/p&gt;
+&lt;p&gt;Coming from an infrastructure background, I find this approach
+particularly appealing.&lt;/p&gt;
+&lt;p&gt;We already have a lot of tools for describing desired system state,
+running repeatable processes, verifying behavior, and preserving
+artifacts.&lt;/p&gt;
+&lt;p&gt;Why shouldn&#39;t we apply some of those same principles to experimental
+research?&lt;/p&gt;
+&lt;p&gt;Infrastructure as code.&lt;/p&gt;
+&lt;p&gt;Research as code.&lt;/p&gt;
+&lt;p&gt;Eventually, perhaps, research infrastructure as code.&lt;/p&gt;
+&lt;p&gt;That last one&#39;s probably just NixOS with extra steps.&lt;/p&gt;
+&lt;h2 id=&quot;are-we-there-yet&quot;&gt;Are We There Yet?&lt;/h2&gt;
+&lt;p&gt;No.&lt;/p&gt;
+&lt;p&gt;Murmur hasn&#39;t produced a new general-purpose machine learning
+architecture. WeightLab hasn&#39;t demonstrated that LLMs are better
+optimizers than conventional approaches.&lt;/p&gt;
+&lt;p&gt;The experiments are intentionally small, largely synthetic, and
+limited in what they can establish.&lt;/p&gt;
+&lt;p&gt;Even the automated research process has limitations. An agent can
+misinterpret evidence, design a terrible experiment, or spend an
+unreasonable number of tokens investigating something that could
+have been settled with a little algebra.&lt;/p&gt;
+&lt;p&gt;Having another agent review its work doesn&#39;t magically solve those
+problems, either.&lt;/p&gt;
+&lt;p&gt;But I think there&#39;s something interesting in giving individuals the
+tools to conduct these kinds of experiments.&lt;/p&gt;
+&lt;p&gt;I don&#39;t have a research laboratory. I don&#39;t have a cluster of H100s.
+I don&#39;t have a doctorate.&lt;/p&gt;
+&lt;p&gt;I have some secondhand computers, an affinity for Rust, an unhealthy
+amount of curiosity, and apparently very little resistance to
+starting new projects.&lt;/p&gt;
+&lt;p&gt;Let&#39;s see where that gets me.&lt;/p&gt;
+&lt;h2 id=&quot;murmur&quot;&gt;Murmur&lt;/h2&gt;
+&lt;p&gt;The project is available on &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur&quot;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;If you&#39;re interested in the research itself, these are probably the
+best places to start:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/blob/main/RESEARCH.md&quot;&gt;The research notes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/blob/main/EXPERIMENTS.md&quot;&gt;The experiments&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/tree/main/toolkit&quot;&gt;The research toolkit&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/murmur/tree/main/toolkit/experiment-results/weightlab-small-step-01&quot;&gt;WeightLab&#39;s latest study&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I make no promises about finding the next big thing in machine
+learning.&lt;/p&gt;
+&lt;p&gt;For now, it&#39;s just a murmur.&lt;/p&gt;
+</description>
+      </item>
+      <item>
+          <title>High Inference: Higher Learning</title>
+          <pubDate>Sat, 12 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/high-inference/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/high-inference/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/high-inference/">&lt;p&gt;I&#39;ve been spending a lot of time looking at language models.&lt;/p&gt;
+&lt;p&gt;There are foundation models, fine-tunes, merges, quantizations,
+distillations, and an increasingly complicated family tree of models
+derived from other models.&lt;/p&gt;
+&lt;p&gt;At some point I realized this sounded suspiciously familiar.&lt;/p&gt;
+&lt;p&gt;So I built a dispensary.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://highinference.dev/&quot;&gt;High Inference&lt;/a&gt; is a website for exploring
+language models using the terminology and general aesthetic of a
+cannabis strain catalog.&lt;/p&gt;
+&lt;p&gt;It&#39;s a different kind of higher learning.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/high-inference/home-dark.webp&quot; alt=&quot;High Inference&amp;#39;s dark-mode homepage, with a botanical specimen illustration and model classifications.&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;know-your-strains&quot;&gt;Know your strains&lt;/h2&gt;
+&lt;p&gt;One of the things I find interesting about the open-weight model
+ecosystem is how much experimentation happens after a model is released.&lt;/p&gt;
+&lt;p&gt;Someone fine-tunes it. Someone merges it with another model. Someone
+quantizes it so it&#39;ll run on hardware that doesn&#39;t cost more than
+their car.&lt;/p&gt;
+&lt;p&gt;Someone else takes the result of that work and does something
+interesting with it.&lt;/p&gt;
+&lt;p&gt;Before long, the relationship between the original model and the thing
+you&#39;re downloading isn&#39;t particularly obvious.&lt;/p&gt;
+&lt;p&gt;Cannabis has a surprisingly useful vocabulary for describing some of
+these relationships.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Landrace strains are the original foundation models.&lt;/li&gt;
+&lt;li&gt;Hybrids are model merges.&lt;/li&gt;
+&lt;li&gt;CBD is quantization.&lt;/li&gt;
+&lt;li&gt;Dabs are distillation.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The analogy isn&#39;t technically perfect. Quantization and distillation
+are very different processes, and I&#39;m not particularly interested in
+arguing about the relative merits of consuming either of them.&lt;/p&gt;
+&lt;p&gt;But as a way of presenting an increasingly complicated ecosystem,
+I find it pretty entertaining.&lt;/p&gt;
+&lt;p&gt;The people and organizations producing the models are breeders.&lt;/p&gt;
+&lt;p&gt;The models are strains.&lt;/p&gt;
+&lt;p&gt;The relationships between them are their lineage.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/high-inference/catalog-dark.webp&quot; alt=&quot;The strain directory in dark mode, with model cards and filters for classification, breeder, architecture, and license.&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;who-bred-this-thing&quot;&gt;Who bred this thing?&lt;/h2&gt;
+&lt;p&gt;Model lineage is the part of this project that interests me beyond
+the joke.&lt;/p&gt;
+&lt;p&gt;If I find a model on Hugging Face, I often want to know what it&#39;s
+derived from. What other models came from the same family? Who is
+doing interesting work with this particular architecture? Are there
+other versions that might run on my hardware?&lt;/p&gt;
+&lt;p&gt;The information exists in various forms, but it isn&#39;t always easy to
+navigate.&lt;/p&gt;
+&lt;p&gt;High Inference gives me an excuse to organize some of that information
+around the relationships between models.&lt;/p&gt;
+&lt;p&gt;The individual model becomes an entry point into a much larger
+collection of related work.&lt;/p&gt;
+&lt;p&gt;You can go looking for a particular strain and end up discovering
+a breeder you weren&#39;t familiar with, or another model derived from
+the same parent.&lt;/p&gt;
+&lt;p&gt;It&#39;s a fun way to get lost in the open-weight ecosystem.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/images/2026/high-inference/lineage-dark.webp&quot; alt=&quot;NeuralBeagle14-7B&amp;#39;s technical details and lineage in dark mode, showing its Beagle14-7B parent and source-backed classification notes.&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;organic-growth&quot;&gt;Organic growth&lt;/h2&gt;
+&lt;p&gt;Something particularly amusing happened a few days after I put the
+site online.&lt;/p&gt;
+&lt;p&gt;Someone found it through Google.&lt;/p&gt;
+&lt;p&gt;They didn&#39;t land on the homepage. They landed directly on the strain
+page for
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://highinference.dev/strains/HuggingFaceTB/SmolLM2-360M-Instruct&quot;&gt;SmolLM2-360M-Instruct&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I have no idea what they thought when they arrived.&lt;/p&gt;
+&lt;p&gt;Since then, I&#39;ve seen traffic moving between individual strains, the
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://highinference.dev/strains&quot;&gt;strain catalog&lt;/a&gt;, and the
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://highinference.dev/breeders&quot;&gt;breeder directory&lt;/a&gt;. There has been
+activity around several related Beagle models in particular.&lt;/p&gt;
+&lt;p&gt;It&#39;s not a particularly large amount of traffic. I&#39;m not announcing
+that I&#39;ve disrupted the model discovery industry.&lt;/p&gt;
+&lt;p&gt;But it&#39;s interesting to see people apparently exploring the
+relationships between models, which is the part of the site I was
+hoping might actually be useful.&lt;/p&gt;
+&lt;p&gt;The joke got me to build the thing. The data might be a reason for
+someone else to use it.&lt;/p&gt;
+&lt;h2 id=&quot;automated-hydroponics&quot;&gt;Automated hydroponics&lt;/h2&gt;
+&lt;p&gt;The next problem is keeping the catalog up to date.&lt;/p&gt;
+&lt;p&gt;The open-weight model ecosystem moves considerably faster than my
+ability to manually tend to a website.&lt;/p&gt;
+&lt;p&gt;I&#39;d like to automate the discovery of new strains, refresh existing
+model metadata, and improve the relationships between models as
+more information becomes available.&lt;/p&gt;
+&lt;p&gt;There are also some interesting problems around classification.
+Knowing that a model is derived from another model doesn&#39;t
+necessarily tell you how it was derived.&lt;/p&gt;
+&lt;p&gt;I&#39;d rather acknowledge that I don&#39;t know the lineage of a model
+than confidently invent one.&lt;/p&gt;
+&lt;p&gt;The eventual goal is a catalog that continues growing without me
+having to spend every morning watering it.&lt;/p&gt;
+&lt;p&gt;Automated hydroponics, essentially.&lt;/p&gt;
+&lt;h2 id=&quot;the-hydroponic-division&quot;&gt;The hydroponic division&lt;/h2&gt;
+&lt;p&gt;High Inference is another one of those projects where I started
+with something I thought was funny and ended up with something
+that might actually be useful.&lt;/p&gt;
+&lt;p&gt;I&#39;m beginning to think that&#39;s a perfectly reasonable development
+methodology.&lt;/p&gt;
+&lt;p&gt;There are certainly more serious ways to present information about
+language models. There are probably more efficient ways to discover
+them, too.&lt;/p&gt;
+&lt;p&gt;But I enjoy exploring the ecosystem this way, and apparently I&#39;m
+not the only person who&#39;s wandered into the dispensary.&lt;/p&gt;
+&lt;p&gt;So if you&#39;re interested in exploring some strains, come have a look.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://highinference.dev/&quot;&gt;https://highinference.dev/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Another questionable venture from the hydroponic division of
+&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://getmoist.dev/&quot;&gt;Moist&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Happy tokemaxxing.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>

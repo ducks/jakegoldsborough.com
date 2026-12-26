@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="I wanted to test a Freenet app for a fictional town. I ended up building Berth so I could run five peers on one laptop.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="I Wanted Docker Compose for the Decentralized Internet">
+    <meta property="og:description" content="I wanted to test a Freenet app for a fictional town. I ended up building Berth so I could run five peers on one laptop.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/i-wanted-docker-compose-for-the-decentralized-internet/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="I Wanted Docker Compose for the Decentralized Internet">
+    <meta name="twitter:description" content="I wanted to test a Freenet app for a fictional town. I ended up building Berth so I could run five peers on one laptop.">
+
+    <title>I Wanted Docker Compose for the Decentralized Internet - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=c2b918b094ee00f0439a" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>I Wanted Docker Compose for the Decentralized Internet</h1>
+      <div class="meta">
+        
+        <p>Dec 26, 2026</p>
+        
+        <p>6 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/berth">#berth</a></p>
+          
+          <p><a href="/tags/freenet">#freenet</a></p>
+          
+          <p><a href="/tags/linux">#linux</a></p>
+          
+          <p><a href="/tags/oss">#oss</a></p>
+          
+          <p><a href="/tags/rust">#rust</a></p>
+          
+        </div>
+      
+
+      
+      
+  
+
+
+      <p><a rel="noopener noreferrer external" target="_blank" href="https://freenet.org/about/news/freenet-1-0/">Freenet released 1.0</a> on Christmas Day and I made the mistake of wondering out loud if I should start writing some of my apps for it.</p>
+<p>Anyway, I wrote a process supervisor.</p>
+<h2 id="how-hard-can-it-be">How hard can it be?</h2>
+<p>The app I had in mind was a municipal records system for a fictional town called Placeville. I've been working on <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/zoned">Zoned</a>, an experiment in describing cities with code, and I liked the idea of distributing the inputs you'd need to generate a city.</p>
+<p>You could have a public record of zoning changes, ordinances, proposals, etc. Anyone could run their own copy of the town. I was particularly interested in what happens when two people make conflicting zoning changes and the municipal government is eventually consistent.</p>
+<p>Presumably you get a parking lot.</p>
+<p>Freenet lets you write the rules for updating and merging shared state as a WebAssembly contract. Peers running that contract can receive updates in different orders and still need to agree on the result.</p>
+<p>Which got me thinking about how the hell I was going to test any of this.</p>
+<p>If I clone your Rails app and there's a reasonably well-maintained <code>compose.yaml</code> in the root, I've got a pretty good idea of how to get Postgres, Redis and whatever else you depend on running locally.</p>
+<p>If I clone your Freenet app, how do I get five computers?</p>
+<h2 id="turns-out-i-had-five-computers-at-home">Turns out I had five computers at home</h2>
+<p>I wanted to be able to check something like this into a repository.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="toml"><span class="giallo-l"><span style="color: #83A598;">schema_version</span><span style="color: #A89984;"> =</span><span style="color: #D3869B;"> 1</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #A89984;">[</span><span style="color: #FABD2F;">project</span><span style="color: #A89984;">]</span></span>
+<span class="giallo-l"><span style="color: #83A598;">name</span><span style="color: #A89984;"> = &quot;</span><span style="color: #B8BB26;">placeville</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #A89984;">[</span><span style="color: #FABD2F;">network</span><span style="color: #A89984;">]</span></span>
+<span class="giallo-l"><span style="color: #83A598;">nodes</span><span style="color: #A89984;"> =</span><span style="color: #D3869B;"> 5</span></span>
+<span class="giallo-l"><span style="color: #83A598;">persistent</span><span style="color: #A89984;"> =</span><span style="color: #D3869B;"> true</span></span>
+<span class="giallo-l"><span style="color: #83A598;">isolation</span><span style="color: #A89984;"> = &quot;</span><span style="color: #B8BB26;">local</span><span style="color: #A89984;">&quot;</span></span></code></pre>
+<p>Then run this.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> up</span></span></code></pre>
+<p>That's <a rel="noopener noreferrer external" target="_blank" href="https://berth.getmoist.dev">Berth</a> on <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/berth">Github</a>.</p>
+<p>Freenet already has quite a bit of tooling. There's <a rel="noopener noreferrer external" target="_blank" href="https://crates.io/crates/fdev">fdev</a> for working with contracts and delegates, and there's even a <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/freenet-test-network/">Rust crate for spinning up test networks</a>.</p>
+<p>The bit I wanted was to be able to start a network, get my shell back, mess around with it for a while and come back from a different terminal to restart the second computer.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> restart</span><span style="color: #D3869B;"> --node</span><span style="color: #B8BB26;"> node-2</span></span></code></pre>
+<p>There was also the small matter of making sure I wasn't accidentally introducing the good people of Freenet to the Placeville Planning Commission.</p>
+<h2 id="how-local-is-local">How local is local?</h2>
+<p>There's a <a rel="noopener noreferrer external" target="_blank" href="https://github.com/freenet/freenet-agent-skills/issues/24">great little issue</a> in the Freenet agent skills repo from someone debugging end-to-end tests for an email app. They'd given a test node its own data directory and discovered it could still pick up the list of gateways from their regular Freenet installation.</p>
+<p>I already have enough trouble figuring out which configuration file a program is reading when I'm only running one copy of it.</p>
+<p>Berth uses Linux namespaces. Each project gets its own network namespace with a loopback interface and no route out to the public network. The five peers share that loopback interface. Start another project and it gets its own.</p>
+<p>Which means I can have two completely different networks of computers on my laptop that both have very strong opinions about who lives at <code>127.0.0.1</code>.</p>
+<p>There's an integration test that puts a UDP listener on the host and gives the test environment unrelated user configuration. It gives us something to watch for while checking that the development network stays to itself.</p>
+<p>The filesystem is still shared. You should be about as comfortable running somebody's code with <code>berth exec</code> as you would be running it directly in your terminal.</p>
+<h2 id="congratulations-you-re-pid-1">Congratulations, you're PID 1</h2>
+<p>The thing about getting your shell back is that somebody still has to look after the kids.</p>
+<p>Berth starts a supervisor as PID 1 in the project's PID namespace. It owns the Freenet processes, handles requests from subsequent invocations of the CLI and reaps orphaned grandchildren.</p>
+<p>For a little while I was pretty excited about writing a daemon called <code>berthd</code>. I still think that's a great name. It turned out the process we already had was in a pretty good position to do the job.</p>
+<p>One of the more interesting questions was how a brand new invocation of <code>berth</code> knows it's talking to the right process. You can write a PID to a file, but the process can die and Linux can reuse the number. And now you've got a command called <code>berth down</code> with a fairly exciting failure mode.</p>
+<p>The CLI checks the process on the other end of the Unix socket against the project, its locks and its namespaces. It gets a file descriptor for that live process so it can keep referring to the same one while entering the environment.</p>
+<p>If you're into this sort of thing, the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/berth/blob/main/docs/architecture.md">architecture notes</a> and <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/berth/blob/main/docs/reviews/milestone-1.md">first runtime review</a> go into considerably more detail.</p>
+<h2 id="five-processes-in-a-trench-coat">Five processes in a trench coat</h2>
+<p>At this point I can start five Freenet processes. Do I have a network?</p>
+<p>My favorite example of why this matters is a group of three peers happily talking to each other and another two happily talking to each other. Every process is up. Everybody has friends. You could put five little green checkmarks in a terminal and still have two networks.</p>
+<p>Berth asks each peer who it's connected to using <code>fdev</code>. If A says it's connected to B, we look for B to say the same thing about A and check their identities. Then we see if we can get to everybody by following those connections.</p>
+<p>The answers come in at slightly different times, so occasionally you get one side of a story. That edge doesn't count toward connectivity. If there's another verified path between those peers, we're still good.</p>
+<p>The fun part is that once you've built the graph to answer that question, you can do this.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> topology</span><span style="color: #D3869B;"> --format</span><span style="color: #B8BB26;"> mermaid</span></span></code></pre>
+<p>Or, if you have Graphviz installed,</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> topology</span><span style="color: #D3869B;"> --format</span><span style="color: #B8BB26;"> dot</span><span style="color: #8EC07C;"> |</span><span style="color: #FABD2F;"> dot</span><span style="color: #D3869B;"> -Tsvg</span><span style="color: #8EC07C;"> &gt;</span><span style="color: #B8BB26;"> network.svg</span></span></code></pre>
+<p>I wanted a readiness check and got a diagram of my network out of the deal.</p>
+<p>There's also a separate integration test that publishes a real Wasm contract through one peer and checks the state through another. That tells me something made it across the network. How long it sticks around after the publisher disappears is a whole other experiment I'd like to run.</p>
+<h2 id="it-works-on-your-computer">It works on your computer</h2>
+<p>If you're on x86_64 Linux with unprivileged user, network and PID namespaces available, you can try this out. I use NixOS, so the flake bundles the versions of Freenet and <code>fdev</code> that Berth expects.</p>
+<p>From a checkout, here's the Nushell version.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="nushell"><span class="giallo-l"><span style="color: #FABD2F;">nix</span><span style="color: #B8BB26;"> build</span></span>
+<span class="giallo-l"><span style="color: #83A598;">$env.PATH</span><span style="color: #FB4934;"> =</span><span> (</span><span style="color: #83A598;">$env.PATH</span><span style="color: #FB4934;"> | prepend</span><span> (</span><span style="color: #83A598;">$env.PWD</span><span style="color: #FB4934;"> | path join</span><span style="color: #B8BB26;"> result bin</span><span>))</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">let</span><span style="color: #83A598;"> demo</span><span style="color: #FB4934;"> =</span><span> (</span><span style="color: #FB4934;">mktemp -</span><span style="color: #83A598;">d</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">cd</span><span style="color: #83A598;"> $demo</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> init</span><span style="color: #FB4934;"> --</span><span style="color: #83A598;">name</span><span style="color: #B8BB26;"> placeville</span><span style="color: #FB4934;"> --</span><span style="color: #83A598;">nodes</span><span style="color: #D3869B;"> 5</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> doctor</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> up</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> peers</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> exec</span><span style="color: #FB4934;"> --</span><span style="color: #83A598;">node</span><span style="color: #B8BB26;"> node-3</span><span style="color: #FB4934;"> -</span><span style="color: #83A598;">-</span><span style="color: #B8BB26;"> fdev query</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> restart</span><span style="color: #FB4934;"> --</span><span style="color: #83A598;">node</span><span style="color: #B8BB26;"> node-2</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> inspect</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">berth</span><span style="color: #B8BB26;"> down</span></span></code></pre>
+<p>You can also install the CLI with <code>cargo install freenet-berth --locked</code>. You'll need to <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/berth#install">install the runtime dependencies separately</a> if you go that route.</p>
+<p>There is one minor inconvenience with the whole private loopback thing.</p>
+<p>My browser lives on a different computer.</p>
+<p>Berth can now forward a port from a trusted development service inside the namespace to the host. Getting a real Freenet web app working through that setup, including the browser authorization flow, is still on the list. So are building and deploying the app itself.</p>
+<p>Eventually I'd like to be able to clone a repository, run <code>berth up</code> and <code>berth open</code>, and be looking at a working copy of somebody else's decentralized application.</p>
+<p>If you're already building things on Freenet, I'd love to hear how you're doing local development. What do you have to set up on a fresh checkout? What breaks when you try to run a second copy?</p>
+<p><a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/berth">Berth is on GitHub</a>.</p>
+<p>I still haven't written a single municipal ordinance.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/i-wanted-docker-compose-for-the-decentralized-internet/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-i-wanted-docker-compose-for-the-decentralized-internet"
+      data-goatcounter-title="Helpful click on blog-2026-i-wanted-docker-compose-for-the-decentralized-internet"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/nixify-manjaro-to-nixos-part-one/">Teaching NixOS What My Manjaro Machine Does: Part 1</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 09, 2026</p>
+                    
+                    <p>6 min read</p>
+                  </div>
+                  
+                    <p class="desc">NixOS can generate a hardware configuration. I&#39;m building nixify to help bring the software side of an existing Linux machine along too.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                      <p><a href="/tags/rust">#rust</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/glow-whole-desk-framework-udev/">glow, part two: the whole desk lights up now (and it works across three agents)</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jul 24, 2026</p>
+                    
+                    <p>7 min read</p>
+                  </div>
+                  
+                    <p class="desc">glow now lights my Framework laptop keyboard alongside the big button, from any of three agents. Last time the protocol was the war and permissions were free; this time the protocol was free and permissions were the war.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/hardware">#hardware</a></p>
+                      
+                      <p><a href="/tags/qmk">#qmk</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                      <p><a href="/tags/claude">#claude</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/how-a-friends-gif-broke-our-filesystem/">How Jennifer Aniston and Friends Cost Us 377GB and Broke ext4 Hardlinks</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jan 23, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">A backup deduplication fix, filesystem hardlink limits, and the Jennifer Aniston reaction GIF that stress-tested our infrastructure.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2025/nixos-daily-driver-8/">NixOS as a daily driver or Zero to Nixty, part 8/? - Modular Config</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jul 20, 2025</p>
+                    
+                    <p>3 min read</p>
+                  </div>
+                  
+                    <p class="desc">Breaking down a NixOS configuration into reusable modules organized by host and common settings, making it easy to deploy consistent environments across multiple machines.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2025/nixos-daily-driver-7-5/">NixOS as a daily driver or Zero to Nixty, part 7.5/? - Trial by Encrypted Fire</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jul 13, 2025</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">A detailed account of struggling through manual LUKS encryption setup on NixOS, hitting multiple roadblocks, and ultimately succeeding with the graphical installer after three failed attempts.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

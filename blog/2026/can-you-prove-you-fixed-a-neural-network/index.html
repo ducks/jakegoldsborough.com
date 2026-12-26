@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="I wanted to rewrite some software in Rattle. Now I&#39;m trying to figure out how many questions I have to ask a neural network to know I&#39;ve fixed it.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="Can You Prove You Fixed a Neural Network? Part 1">
+    <meta property="og:description" content="I wanted to rewrite some software in Rattle. Now I&#39;m trying to figure out how many questions I have to ask a neural network to know I&#39;ve fixed it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/can-you-prove-you-fixed-a-neural-network/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Can You Prove You Fixed a Neural Network? Part 1">
+    <meta name="twitter:description" content="I wanted to rewrite some software in Rattle. Now I&#39;m trying to figure out how many questions I have to ask a neural network to know I&#39;ve fixed it.">
+
+    <title>Can You Prove You Fixed a Neural Network? Part 1 - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=c2b918b094ee00f0439a" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>Can You Prove You Fixed a Neural Network? Part 1</h1>
+      <div class="meta">
+        
+        <p>Dec 25, 2026</p>
+        
+        <p>6 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/ai">#ai</a></p>
+          
+          <p><a href="/tags/engineering">#engineering</a></p>
+          
+          <p><a href="/tags/rust">#rust</a></p>
+          
+          <p><a href="/tags/rattle">#rattle</a></p>
+          
+        </div>
+      
+
+      
+      
+  
+    
+      
+    
+    <div class="post-series-stack">
+    <h2 class="post-series-label">Series</h2>
+    
+    
+    
+
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+      
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    
+      
+      <aside class="post-series" aria-label="Rattle Lab series">
+        <details>
+          <summary>
+            <strong>Rattle Lab</strong>
+            <span class="post-series-count">1 post</span>
+          </summary>
+        <ol>
+          
+            <li class="current" aria-current="page">
+              <span class="post-series-number">01</span>
+              <div class="post-series-entry">
+                
+                  <span class="post-series-current-title">Can You Prove You Fixed a Neural Network? Part 1</span>
+                
+              </div>
+              
+                <span class="post-series-current-label">current</span>
+              
+            </li>
+          
+        </ol>
+        </details>
+      </aside>
+    
+    
+    </div>
+  
+
+
+      <p>I ended <a href="/blog/2026/joy-of-building/">yesterday's article</a> with the
+following observation.</p>
+<blockquote>
+<p>I'd say I'm going to take a break from building things, but we all know that's
+bullshit.</p>
+</blockquote>
+<p>Anyway, I'm doing experiments with neural networks now.</p>
+<p>At some point in the process of building all of this with Codex, I stopped
+to ask a fairly important question.</p>
+<blockquote>
+<p>wtf are we building here?</p>
+</blockquote>
+<p>I have a considerably better answer to that question now, although I did
+recently have to ask for exact confirmation of what a weight is.</p>
+<p>So, if you've been looking for an authority on the subject, congratulations
+on finding my blog.</p>
+<h2 id="rewrite-it-in-rattle">Rewrite it in Rattle</h2>
+<p>A little over a week ago I wrote about
+<a href="/blog/2026/is-it-rust-yet/">rewriting things in Rust</a> and a project I
+started called <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/rewrite-in-rust">rewrite-in-rust</a>.</p>
+<p>One of the more interesting problems with rewriting software is figuring
+out when you're done.</p>
+<p>I can ask a coding agent to rewrite a program, write a test suite for the
+new program, run the tests, and fix whatever fails. If the agent
+misunderstood what the original program was supposed to do, there's a
+pretty good chance I now have an implementation and a test suite that
+agree with each other.</p>
+<p>I'd also like to know if either of them agrees with the original program.</p>
+<p>Anthropic has an experimental programming language called
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/anthropics/rattle">Rattle</a> that lets you make claims
+about what your code does and have the computer check your proofs.</p>
+<p>Naturally, I wanted a <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/rewrite-in-rattle">rewrite-in-rattle</a>.</p>
+<p>I needed some software to try rewriting, so we started working on
+examples. A stack. A state machine. A function that takes an ASCII
+character and figures out which digit it represents.</p>
+<p>A neural network.</p>
+<p>That last one was getting a little involved for an example in the README,
+so it got <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/rattle-lab">its own repository</a>.</p>
+<h2 id="what-the-hell-is-a-weight">What the hell is a weight?</h2>
+<p>Let's say I want to know how much money I've spent on domain names.</p>
+<p>For the sake of simplicity, we'll assume they all cost $12 a year.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="python"><span class="giallo-l"><span style="color: #FB4934;">def</span><span style="color: #8EC07C;"> annual_cost</span><span style="color: #A89984;">(</span><span style="color: #83A598;">domains</span><span style="color: #A89984;">):</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    return</span><span> domains</span><span style="color: #8EC07C;"> *</span><span style="color: #D3869B;"> 12</span></span></code></pre>
+<p>That 12 is doing the job of a weight. It's the number I'm multiplying
+an input by. If I also pay $20 a year for something regardless of how
+many domains I own, I can add 20 to the result. That would be a bias.</p>
+<p>You can do a surprising amount of interesting stuff by multiplying
+numbers by other numbers, adding them together, and doing something
+as simple as replacing a negative result with zero. Take the results
+and feed them into another set of calculations that do the same thing.</p>
+<p>That's pretty much the extent of the mathematics involved in running
+our little neural network.</p>
+<p>Generally, when you train a neural network, you're adjusting those
+weights and biases based on how well it does on the examples you give
+it. For this experiment we just generated a bunch of little networks
+and deliberately screwed them up.</p>
+<p>I'm also going to leave the number of domains I own as an exercise
+for the reader.</p>
+<h2 id="have-you-tried-restoring-from-a-backup">Have you tried restoring from a backup?</h2>
+<p>We have two copies of a neural network. We change one number in one of
+them and give the broken copy to our program.</p>
+<p>The program can inspect and modify the broken copy. The only thing
+it can do with the working copy is give it two numbers and see what
+comes back.</p>
+<p>For example, here's an actual interaction from one of our experiments.</p>
+<table><thead><tr><th>Input</th><th style="text-align: right">Working copy</th><th style="text-align: right">Broken copy</th></tr></thead><tbody>
+<tr><td><code>-2, -3</code></td><td style="text-align: right">-19</td><td style="text-align: right">-11</td></tr>
+</tbody></table>
+<p>The first weight in the broken copy is zero. Somewhere in there we're
+multiplying that <code>-2</code> by zero. Change the weight to <code>-1</code> and the result
+of that multiplication goes from zero to two. By the time we've run
+that through the rest of the network, we get <code>-19</code>.</p>
+<p>Great. Fixed it.</p>
+<p>What else did we just change?</p>
+<p>As it turns out, the answer to that question is 111 other results.</p>
+<h2 id="just-run-the-damn-tests">Just run the damn tests</h2>
+<p>Each of the two inputs can be any whole number between -8 and 8,
+inclusive. That's 17 possibilities for each input, or 289 combinations.</p>
+<p>You could very reasonably ask why I wouldn't just run all 289
+combinations through both networks and compare the results.</p>
+<p>I did.</p>
+<p>It would be particularly embarrassing to get this wrong given how
+easy it is to check.</p>
+<p>What I wanted to know was how many times the program actually needed
+to consult the working copy to establish what it would do on all 289
+inputs. Having all the answers available to the experiment made it
+pretty easy to tell when the program was full of shit.</p>
+<p>There are 15 weights and biases in this particular network. We allow
+each of them to be a whole number between -3 and 3.</p>
+<p>That's 4,747,561,509,943 ways to configure a fairly unimpressive
+calculator.</p>
+<p>Finding a repair is considerably less work. Pick one of the 15
+numbers and change it to one of the six other values. That's 90
+things to try.</p>
+<p>Of course, I know we only changed one number. I'm the one who had
+the damn thing changed.</p>
+<p>What happens if I'm wrong about that?</p>
+<p>So we let the program change at most one number to make a repair, but
+when we went looking for reasons the repair might be wrong, we let
+<em>all 15 numbers</em> vary.</p>
+<h2 id="a-particularly-annoying-unit-test">A particularly annoying unit test</h2>
+<p>We started by asking the working copy 17 questions at random. After
+that we let the program pick its own questions.</p>
+<p>After 21 questions, the program found another network that agreed
+with the proposed repair on every answer we'd gotten back so far.</p>
+<p>Here's the part I find particularly interesting. Across all 289
+possible inputs, those two networks agreed on 288 of them.</p>
+<table><thead><tr><th>Input</th><th style="text-align: right">Proposed repair</th><th style="text-align: right">Other network</th></tr></thead><tbody>
+<tr><td><code>-6, 2</code></td><td style="text-align: right">-3</td><td style="text-align: right">-1</td></tr>
+</tbody></table>
+<p>How the hell would I have known to write a test for <code>-6, 2</code>?</p>
+<p>Well, now I know. I have two perfectly reasonable implementations
+of the thing I'm trying to build and that's the only input on which
+they disagree.</p>
+<p>So the program asked the working copy.</p>
+<p><code>-3</code>.</p>
+<p>There goes that particular network.</p>
+<p>There were others. It took two more questions before we could rule
+out every remaining network that fit the answers we'd gotten and
+behaved differently anywhere else on the grid.</p>
+<p>We'd asked 24 questions. We knew the answers to the other 265.</p>
+<h2 id="and-we-re-still-using-rattle">And we're still using Rattle?</h2>
+<p>I asked that too.</p>
+<p>The Rattle program found the edit. AnTT, the proof assistant that
+comes with Rattle, checked a proof about our mathematical model of
+the possible repairs.</p>
+<p>There's also a separate search written in Rust. We used
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/verus-lang/verus">Verus</a> to check the argument
+that this search covers all the ways we allow those 15 numbers to be
+configured. The search can rule out whole groups of possibilities at
+a time, which I appreciate given the number of them and the fact
+that I have 32GB of RAM.</p>
+<p>All of this depends on knowing the shape of the network, the values
+those numbers can take, and getting honest answers from the working
+copy. We haven't proven the entire pile of software correct. I also
+have no idea how far we can take this before the cost of proving
+anything gets completely ridiculous.</p>
+<p>Hell, for this example it was already considerably cheaper to just
+run the damn tests.</p>
+<p>What I keep coming back to is that one test for <code>-6, 2</code>.</p>
+<p>I've spent a fair amount of my career finding out, usually well
+after the fact, that two pieces of software I'd expected to behave
+the same way disagreed under some very specific set of circumstances.</p>
+<p>I'd be pretty happy to have the computer tell me what those
+circumstances are while I still have both implementations handy.</p>
+<p>Anyway, once we'd established that 24 questions were enough, I
+wanted to know if we needed all 24.</p>
+<p>We didn't.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/can-you-prove-you-fixed-a-neural-network/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-can-you-prove-you-fixed-a-neural-network"
+      data-goatcounter-title="Helpful click on blog-2026-can-you-prove-you-fixed-a-neural-network"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/datever-the-little-specification-that-could/">DateVer: The Little Specification That Could</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 23, 2026</p>
+                    
+                    <p>6 min read</p>
+                  </div>
+                  
+                    <p class="desc">A versioning specification I wrote a year ago suddenly found itself in a discussion about the future of software versioning.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/versioning">#versioning</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                      <p><a href="/tags/specs">#specs</a></p>
+                      
+                      <p><a href="/tags/ruby">#ruby</a></p>
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-four/">Airports V2, Part 4: I Saved One Whole Second</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 22, 2026</p>
+                    
+                    <p>8 min read</p>
+                  </div>
+                  
+                    <p class="desc">I made two planes 112 seconds late, saved a second at PDX, and finally got Shadow Tower to tell me exactly how I broke the airport.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/simulation">#simulation</a></p>
+                      
+                      <p><a href="/tags/aviation">#aviation</a></p>
+                      
+                      <p><a href="/tags/rust">#rust</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/murmur/">Murmur: Putting AI in Charge of AI Research</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 21, 2026</p>
+                    
+                    <p>7 min read</p>
+                  </div>
+                  
+                    <p class="desc">An experiment in using AI agents to explore alternative machine learning architectures, conduct reproducible research, and investigate how models might improve themselves.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/llm">#llm</a></p>
+                      
+                      <p><a href="/tags/machine-learning">#machine-learning</a></p>
+                      
+                      <p><a href="/tags/agents">#agents</a></p>
+                      
+                      <p><a href="/tags/rust">#rust</a></p>
+                      
+                      <p><a href="/tags/research">#research</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/enter-the-scrapyard/">Scrapyard: Yesterday&#39;s New Compute</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 20, 2026</p>
+                    
+                    <p>6 min read</p>
+                  </div>
+                  
+                    <p class="desc">An experiment in reclaiming retired hardware and building a small private compute cluster out of yesterday&#39;s technology.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/hardware">#hardware</a></p>
+                      
+                      <p><a href="/tags/homelab">#homelab</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/moist">#moist</a></p>
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/starting-company-named-moist/">Building a Software Company Called Moist</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 19, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">Somewhere between building software, experimenting with AI, and collecting domain names, I accidentally developed a brand.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/moist">#moist</a></p>
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                      <p><a href="/tags/craft">#craft</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

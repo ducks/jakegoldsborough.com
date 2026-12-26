@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="An experiment in reclaiming retired hardware and building a small private compute cluster out of yesterday&#39;s technology.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="Scrapyard: Yesterday&#39;s New Compute">
+    <meta property="og:description" content="An experiment in reclaiming retired hardware and building a small private compute cluster out of yesterday&#39;s technology.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/enter-the-scrapyard/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Scrapyard: Yesterday&#39;s New Compute">
+    <meta name="twitter:description" content="An experiment in reclaiming retired hardware and building a small private compute cluster out of yesterday&#39;s technology.">
+
+    <title>Scrapyard: Yesterday&#39;s New Compute - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=c2b918b094ee00f0439a" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>Scrapyard: Yesterday&#39;s New Compute</h1>
+      <div class="meta">
+        
+        <p>Dec 20, 2026</p>
+        
+        <p>6 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/hardware">#hardware</a></p>
+          
+          <p><a href="/tags/homelab">#homelab</a></p>
+          
+          <p><a href="/tags/infrastructure">#infrastructure</a></p>
+          
+          <p><a href="/tags/nixos">#nixos</a></p>
+          
+          <p><a href="/tags/moist">#moist</a></p>
+          
+          <p><a href="/tags/ai">#ai</a></p>
+          
+        </div>
+      
+
+      
+        <div class="advent-navigation">
+          <p>Advent of Jake · Day 20 of 24</p>
+          <a class="button" href="/blog/2026/advent-calendar/">View calendar <span aria-hidden="true">→</span></a>
+        </div>
+      
+      
+  
+    
+      
+    
+    <div class="post-series-stack">
+    <h2 class="post-series-label">Series</h2>
+    
+    
+    
+
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+      
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+          
+          
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+            
+          
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    
+      
+      <aside class="post-series" aria-label="I can&#39;t believe it&#39;s not engineering! 24 days of Jake series">
+        <details>
+          <summary>
+            <strong>I can&#39;t believe it&#39;s not engineering! 24 days of Jake</strong>
+            <span class="post-series-count">22 posts</span>
+          </summary>
+        <ol>
+          
+            <li>
+              <span class="post-series-number">01</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-of-jake/">I can&#39;t believe it&#39;s not engineering! 24 days of Jake</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">02</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-one/">Airports V2, Part 1: Can AI run air traffic control?</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">03</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/engineering-squared/">Engineering²</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">04</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/rip-hawk-tui/">Hawk TUI: Flying Too Close to the Sun on Wings Made of Spit</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">05</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/horseai-a-stable-business-model/">HorseAI: A stable business model</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">06</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-of-anything/">Advent of Anything: The Calendar Is Coming From Inside the House</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">07</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/claux-bring-your-own-model/">Claux: Bring Your Own Model</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">08</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-two/">Airports V2, Part 2: If Some Is Good, More Is Better</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">09</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/nixify-manjaro-to-nixos-part-one/">Teaching NixOS What My Manjaro Machine Does: Part 1</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">10</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/cattle-code/">Cattle Code</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">11</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/advent-first-whammy/">Failure Friday: The First Whammy</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">12</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/high-inference/">High Inference: Higher Learning</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">13</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/beanledger-growth/">BeanLedger: Mathematically Undefined Growth</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">14</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/little-rack-hosting/">What Would a Nix-Native Hosting Company Look Like?</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">15</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/is-it-rust-yet/">Is It Rust Yet? From Meme to Methodology</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">16</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-three/">Airports V2, Part 3: Actually, Sometimes Less Is More</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">17</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/starting-company-named-moist/">Building a Software Company Called Moist</a>
+                
+              </div>
+              
+            </li>
+          
+            <li class="current" aria-current="page">
+              <span class="post-series-number">18</span>
+              <div class="post-series-entry">
+                
+                  <span class="post-series-current-title">Scrapyard: Yesterday&#39;s New Compute</span>
+                
+              </div>
+              
+                <span class="post-series-current-label">current</span>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">19</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/murmur/">Murmur: Putting AI in Charge of AI Research</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">20</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/shadow-tower-part-four/">Airports V2, Part 4: I Saved One Whole Second</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">21</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/datever-the-little-specification-that-could/">DateVer: The Little Specification That Could</a>
+                
+              </div>
+              
+            </li>
+          
+            <li>
+              <span class="post-series-number">22</span>
+              <div class="post-series-entry">
+                
+                  <a href="https://jakegoldsborough.com/blog/2026/joy-of-building/">The Joy of Building Things Nobody Asked For</a>
+                
+              </div>
+              
+            </li>
+          
+        </ol>
+        </details>
+      </aside>
+    
+    
+    </div>
+  
+
+
+      <p>I've recently developed a rather unhealthy relationship with other people's
+old computers.</p>
+<p>While the rest of the tech industry is trying to figure out how to get their
+hands on the latest GPUs, I've been browsing government surplus auctions
+and Craigslist looking at hardware that predates the transformer
+architecture.</p>
+<p>I'm currently bidding on a lot of 51 Mac Minis.</p>
+<p>I don't need 51 Mac Minis.</p>
+<p>But imagine having 51 Mac Minis.</p>
+<p>And so, I'd like to introduce another little project under the
+<a rel="noopener noreferrer external" target="_blank" href="https://getmoist.dev/">Moist</a> umbrella.</p>
+<p><a rel="noopener noreferrer external" target="_blank" href="https://scrapyard.getmoist.dev/">Scrapyard</a>.</p>
+<p>Yesterday's new compute.</p>
+<h2 id="all-that-glitters-is-old">All That Glitters Is Old</h2>
+<p>This started relatively innocently. I've been wanting to do more local
+experimentation with AI models, but my desktop has an NVIDIA GTX 1060 with
+a whopping 6 GB of VRAM.</p>
+<p>It's a perfectly capable card for a lot of things. Running contemporary
+large language models just isn't necessarily one of them.</p>
+<p>I started looking for a GPU upgrade, which eventually turned into looking
+at RAM, which turned into looking at motherboards, which turned into
+looking at entire servers.</p>
+<p>It turns out there's a rather interesting secondhand market for enterprise
+hardware. Machines that once cost thousands of dollars can now be picked
+up for a few hundred. Entire generations of hardware are being retired
+despite still being perfectly functional computers.</p>
+<p>They're not necessarily bad computers. They're just no longer the right
+computers for the people who originally bought them.</p>
+<p>Fortunately, I am not those people.</p>
+<h2 id="landfill-intelligence">Landfill Intelligence</h2>
+<p>One of the things I find interesting about the current AI boom is how
+quickly our perception of what constitutes a capable computer has changed.</p>
+<p>A machine with 32 CPU threads would have been an absurd amount of compute
+to have sitting in my house at one point. Now I can acquire one secondhand
+without spending anywhere near what a new flagship GPU would cost.</p>
+<p>Of course, 32 CPU threads aren't going to magically turn into 24 GB of
+VRAM. There are very real architectural limitations to what older hardware
+can do.</p>
+<p>But not everything needs to be an inference server.</p>
+<p>There's storage, orchestration, networking, databases, agents, CI runners,
+build servers, evaluation harnesses, and all the other infrastructure
+surrounding the actual inference.</p>
+<p>I'd like to see how much of that infrastructure I can build using hardware
+that has already lived another life.</p>
+<p>Reclaimed AI infrastructure.</p>
+<p>reclAIm, if you will.</p>
+<h2 id="meet-the-flock">Meet the Flock</h2>
+<p>Given my online alias, ducks, I've decided to start naming my machines after
+various species of ducks.</p>
+<p>I've already accepted that this is going to get out of hand.</p>
+<p><img src="/images/2026/scrapyard/catalogue.png" alt="Scrapyard&#39;s hardware catalogue listing Eider, shared network infrastructure, Urho, and Wigeon" /></p>
+<h3 id="eider">Eider</h3>
+<p>Eider is the centerpiece of the new setup. It's a Supermicro server that I
+picked up from someone locally who was selling off some enterprise
+hardware.</p>
+<p>The planned configuration looks something like this:</p>
+<ul>
+<li>Supermicro CSE-842TQ-665B chassis</li>
+<li>Supermicro X10DRL-iT motherboard</li>
+<li>2x Intel Xeon E5-2630 v3 processors</li>
+<li>16 physical cores and 32 threads</li>
+<li>8 DDR4 ECC memory slots</li>
+<li>13 hot-swappable drive bays</li>
+<li>Dell HBA330 storage controller</li>
+<li>2x onboard 10GbE interfaces</li>
+<li>Dedicated IPMI</li>
+<li>NixOS</li>
+</ul>
+<p>I also picked up some networking equipment from the same seller, including
+a Ruckus ICX7450-48P switch and a couple of Mellanox network cards.</p>
+<p>The whole transaction came out to $425.</p>
+<p>Eider hasn't been fully assembled and commissioned yet, so there's still
+some work to do before I know exactly what I've gotten myself into.</p>
+<p>That's part of the fun, though.</p>
+<h3 id="mallard">Mallard</h3>
+<p>Mallard is currently known as Urho and is my existing desktop.</p>
+<p>It's rocking an Intel Core i7-7700K, the aforementioned GTX 1060, and,
+as of recently, 32 GB of DDR4 RAM.</p>
+<p>I managed to get two slightly different Corsair memory kits running
+together at 2933 MT/s and successfully put them through several passes
+of memtester.</p>
+<p>Sometimes an upgrade is just convincing four sticks of RAM to get along.</p>
+<p>Eventually, Mallard will be repurposed as another node in the cluster.</p>
+<h3 id="wigeon">Wigeon</h3>
+<p>Wigeon is intended to become my next desktop and development machine.</p>
+<p>So far, I've acquired an ASRock X99 Extreme4 motherboard, an Intel Xeon
+E5-1620 v3, 16 GB of DDR4 RAM, and a 750W EVGA power supply.</p>
+<p>The plan is to reuse one of my existing desktop cases and, unsurprisingly,
+run NixOS.</p>
+<p>I'm not necessarily trying to build the fastest desktop I can. I'm trying
+to build something useful out of parts that are readily available and
+relatively inexpensive.</p>
+<h3 id="gadwall">Gadwall</h3>
+<p>Even the switch gets a duck name.</p>
+<p>Gadwall is the Ruckus ICX7450-48P, which has 48 gigabit Ethernet ports
+and a couple of 40GbE modules.</p>
+<p>Do I need 48 Ethernet ports in my house?</p>
+<p>Not yet.</p>
+<h2 id="keeping-track-of-the-scrap">Keeping Track of the Scrap</h2>
+<p>Naturally, acquiring hardware created another problem that I could solve
+by writing software.</p>
+<p>I wanted somewhere to keep track of the machines, their components, what
+I've acquired, what's installed, and what still needs to be done.</p>
+<p>Rather than maintaining a spreadsheet somewhere, I decided to make a
+public-facing hardware catalogue.</p>
+<p>That's what <a rel="noopener noreferrer external" target="_blank" href="https://scrapyard.getmoist.dev/">Scrapyard</a> currently is.</p>
+<p>At the time of writing, the catalogue contains four builds, including the
+shared networking infrastructure, and 31 individual parts.</p>
+<p>I'd eventually like it to become a much more comprehensive record of
+the hardware's second life.</p>
+<p>Things like:</p>
+<ul>
+<li>Acquisition costs</li>
+<li>Original release dates</li>
+<li>Hardware compatibility</li>
+<li>Build configurations</li>
+<li>NixOS configurations</li>
+<li>Benchmark results</li>
+<li>Power consumption</li>
+<li>Workloads and services</li>
+<li>Repairs and upgrades</li>
+<li>Failed experiments</li>
+</ul>
+<p>I'm particularly interested in documenting the actual economics of these
+machines. How much useful compute am I getting per dollar? How much of
+that initial savings gets eaten up by electricity? At what point does
+buying newer hardware actually make more sense?</p>
+<p>Drip down economics.</p>
+<h2 id="the-economics-of-old-computers">The Economics of Old Computers</h2>
+<p>I don't want to romanticize old hardware too much.</p>
+<p>There's a reason enterprises retire these machines. Older processors
+can be inefficient, replacement parts can become difficult to find,
+firmware support eventually dries up, and some of this equipment was
+designed to live in a room where nobody has to listen to it.</p>
+<p>A cheap server isn't necessarily a cheap server to operate.</p>
+<p>There's also an important distinction between keeping old hardware useful
+and simply relocating electronic waste from someone else's building to
+my house.</p>
+<p>I'd like Scrapyard to explore that distinction.</p>
+<p>If a machine is doing useful work that would otherwise require me to buy
+another machine, great. If it's sitting idle, consuming electricity, and
+generating heat because I thought it would look cool in a rack, perhaps
+I've just reinvented the space heater.</p>
+<p>With IPMI.</p>
+<h2 id="what-s-next">What's Next?</h2>
+<p>The longer-term goal is to turn this collection of hardware into a small
+private compute cluster.</p>
+<p>I'd like to experiment with:</p>
+<ul>
+<li>Distributed inference</li>
+<li>Running agents across heterogeneous hardware</li>
+<li>Self-hosted AI infrastructure</li>
+<li>Distributed builds and CI</li>
+<li>Scheduling workloads based on hardware capabilities</li>
+<li>Benchmarking older hardware against newer alternatives</li>
+<li>Declarative provisioning with NixOS</li>
+</ul>
+<p>I'm especially interested in what a heterogeneous compute environment
+looks like when the machines weren't purchased with a specific unified
+architecture in mind.</p>
+<p>Rather than deciding on the architecture and buying the hardware to
+support it, I'm acquiring the hardware and figuring out what architecture
+makes sense around it.</p>
+<p>It's a slightly backwards way of approaching infrastructure, but probably
+a much more entertaining one.</p>
+<p>And if another lot of 51 Mac Minis shows up, well, I can't promise
+anything.</p>
+<p>I've already got a name for that particular project.</p>
+<p>LANdfill.</p>
+<hr />
+<p><a rel="noopener noreferrer external" target="_blank" href="https://scrapyard.getmoist.dev/">Scrapyard</a></p>
+<p>A Moist Infrastructure project.</p>
+<p>Retired from service. Still takes instructions.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/enter-the-scrapyard/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-enter-the-scrapyard"
+      data-goatcounter-title="Helpful click on blog-2026-enter-the-scrapyard"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/glow-whole-desk-framework-udev/">glow, part two: the whole desk lights up now (and it works across three agents)</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jul 24, 2026</p>
+                    
+                    <p>7 min read</p>
+                  </div>
+                  
+                    <p class="desc">glow now lights my Framework laptop keyboard alongside the big button, from any of three agents. Last time the protocol was the war and permissions were free; this time the protocol was free and permissions were the war.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/hardware">#hardware</a></p>
+                      
+                      <p><a href="/tags/qmk">#qmk</a></p>
+                      
+                      <p><a href="/tags/linux">#linux</a></p>
+                      
+                      <p><a href="/tags/claude">#claude</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/glow-the-big-button-that-glows-with-claude/">glow: I gave Claude a physical presence on my desk</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jul 20, 2026</p>
+                    
+                    <p>6 min read</p>
+                  </div>
+                  
+                    <p class="desc">I bought a keyboard that is one giant key, as a joke. Then I saw a keyboard whose light reacts to the AI, thought &#39;how hard can it be,&#39; and now the big button glows with whatever Claude is doing. No firmware flash. Here&#39;s the protocol war story.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/hardware">#hardware</a></p>
+                      
+                      <p><a href="/tags/qmk">#qmk</a></p>
+                      
+                      <p><a href="/tags/claude">#claude</a></p>
+                      
+                      <p><a href="/tags/tools">#tools</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/little-rack-hosting/">What Would a Nix-Native Hosting Company Look Like?</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 14, 2026</p>
+                    
+                    <p>6 min read</p>
+                  </div>
+                  
+                    <p class="desc">What if a hosting company managed the description of your infrastructure rather than the infrastructure itself?</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/nix">#nix</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/hosting">#hosting</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/beanledger-growth/">BeanLedger: Mathematically Undefined Growth</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 13, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">From zero users to two, with no signs of slowing down. Getting my open-source coffee production planner ready for the public.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/coffee">#coffee</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                      <p><a href="/tags/svelte">#svelte</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/cattle-code/">Cattle Code</a></h3>
+                  <div class="meta">
+                    
+                    <p>Dec 10, 2026</p>
+                    
+                    <p>10 min read</p>
+                  </div>
+                  
+                    <p class="desc">We made servers disposable by getting better at describing them. As AI makes code cheaper to produce, maybe it&#39;s time to do the same thing with software.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/dev">#dev</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/craft">#craft</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

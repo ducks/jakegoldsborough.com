@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Jake Goldsborough - berth</title>
+      <link>https://jakegoldsborough.com</link>
+      <description></description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://jakegoldsborough.com/tags/berth/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>I Wanted Docker Compose for the Decentralized Internet</title>
+          <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://jakegoldsborough.com/blog/2026/i-wanted-docker-compose-for-the-decentralized-internet/</link>
+          <guid>https://jakegoldsborough.com/blog/2026/i-wanted-docker-compose-for-the-decentralized-internet/</guid>
+          <description xml:base="https://jakegoldsborough.com/blog/2026/i-wanted-docker-compose-for-the-decentralized-internet/">&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://freenet.org/about/news/freenet-1-0/&quot;&gt;Freenet released 1.0&lt;/a&gt; on Christmas Day and I made the mistake of wondering out loud if I should start writing some of my apps for it.&lt;/p&gt;
+&lt;p&gt;Anyway, I wrote a process supervisor.&lt;/p&gt;
+&lt;h2 id=&quot;how-hard-can-it-be&quot;&gt;How hard can it be?&lt;/h2&gt;
+&lt;p&gt;The app I had in mind was a municipal records system for a fictional town called Placeville. I&#39;ve been working on &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/zoned&quot;&gt;Zoned&lt;/a&gt;, an experiment in describing cities with code, and I liked the idea of distributing the inputs you&#39;d need to generate a city.&lt;/p&gt;
+&lt;p&gt;You could have a public record of zoning changes, ordinances, proposals, etc. Anyone could run their own copy of the town. I was particularly interested in what happens when two people make conflicting zoning changes and the municipal government is eventually consistent.&lt;/p&gt;
+&lt;p&gt;Presumably you get a parking lot.&lt;/p&gt;
+&lt;p&gt;Freenet lets you write the rules for updating and merging shared state as a WebAssembly contract. Peers running that contract can receive updates in different orders and still need to agree on the result.&lt;/p&gt;
+&lt;p&gt;Which got me thinking about how the hell I was going to test any of this.&lt;/p&gt;
+&lt;p&gt;If I clone your Rails app and there&#39;s a reasonably well-maintained &lt;code&gt;compose.yaml&lt;/code&gt; in the root, I&#39;ve got a pretty good idea of how to get Postgres, Redis and whatever else you depend on running locally.&lt;/p&gt;
+&lt;p&gt;If I clone your Freenet app, how do I get five computers?&lt;/p&gt;
+&lt;h2 id=&quot;turns-out-i-had-five-computers-at-home&quot;&gt;Turns out I had five computers at home&lt;/h2&gt;
+&lt;p&gt;I wanted to be able to check something like this into a repository.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;toml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;schema_version&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;[&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;project&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;name&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; = &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;placeville&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;[&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;network&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;nodes&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 5&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;persistent&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; true&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;isolation&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt; = &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt;local&lt;/span&gt;&lt;span style=&quot;color: #A89984;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then run this.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; up&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;That&#39;s &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://berth.getmoist.dev&quot;&gt;Berth&lt;/a&gt; on &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/berth&quot;&gt;Github&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Freenet already has quite a bit of tooling. There&#39;s &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://crates.io/crates/fdev&quot;&gt;fdev&lt;/a&gt; for working with contracts and delegates, and there&#39;s even a &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://docs.rs/freenet-test-network/&quot;&gt;Rust crate for spinning up test networks&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The bit I wanted was to be able to start a network, get my shell back, mess around with it for a while and come back from a different terminal to restart the second computer.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; restart&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; --node&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; node-2&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;There was also the small matter of making sure I wasn&#39;t accidentally introducing the good people of Freenet to the Placeville Planning Commission.&lt;/p&gt;
+&lt;h2 id=&quot;how-local-is-local&quot;&gt;How local is local?&lt;/h2&gt;
+&lt;p&gt;There&#39;s a &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/freenet/freenet-agent-skills/issues/24&quot;&gt;great little issue&lt;/a&gt; in the Freenet agent skills repo from someone debugging end-to-end tests for an email app. They&#39;d given a test node its own data directory and discovered it could still pick up the list of gateways from their regular Freenet installation.&lt;/p&gt;
+&lt;p&gt;I already have enough trouble figuring out which configuration file a program is reading when I&#39;m only running one copy of it.&lt;/p&gt;
+&lt;p&gt;Berth uses Linux namespaces. Each project gets its own network namespace with a loopback interface and no route out to the public network. The five peers share that loopback interface. Start another project and it gets its own.&lt;/p&gt;
+&lt;p&gt;Which means I can have two completely different networks of computers on my laptop that both have very strong opinions about who lives at &lt;code&gt;127.0.0.1&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;There&#39;s an integration test that puts a UDP listener on the host and gives the test environment unrelated user configuration. It gives us something to watch for while checking that the development network stays to itself.&lt;/p&gt;
+&lt;p&gt;The filesystem is still shared. You should be about as comfortable running somebody&#39;s code with &lt;code&gt;berth exec&lt;/code&gt; as you would be running it directly in your terminal.&lt;/p&gt;
+&lt;h2 id=&quot;congratulations-you-re-pid-1&quot;&gt;Congratulations, you&#39;re PID 1&lt;/h2&gt;
+&lt;p&gt;The thing about getting your shell back is that somebody still has to look after the kids.&lt;/p&gt;
+&lt;p&gt;Berth starts a supervisor as PID 1 in the project&#39;s PID namespace. It owns the Freenet processes, handles requests from subsequent invocations of the CLI and reaps orphaned grandchildren.&lt;/p&gt;
+&lt;p&gt;For a little while I was pretty excited about writing a daemon called &lt;code&gt;berthd&lt;/code&gt;. I still think that&#39;s a great name. It turned out the process we already had was in a pretty good position to do the job.&lt;/p&gt;
+&lt;p&gt;One of the more interesting questions was how a brand new invocation of &lt;code&gt;berth&lt;/code&gt; knows it&#39;s talking to the right process. You can write a PID to a file, but the process can die and Linux can reuse the number. And now you&#39;ve got a command called &lt;code&gt;berth down&lt;/code&gt; with a fairly exciting failure mode.&lt;/p&gt;
+&lt;p&gt;The CLI checks the process on the other end of the Unix socket against the project, its locks and its namespaces. It gets a file descriptor for that live process so it can keep referring to the same one while entering the environment.&lt;/p&gt;
+&lt;p&gt;If you&#39;re into this sort of thing, the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/berth/blob/main/docs/architecture.md&quot;&gt;architecture notes&lt;/a&gt; and &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/berth/blob/main/docs/reviews/milestone-1.md&quot;&gt;first runtime review&lt;/a&gt; go into considerably more detail.&lt;/p&gt;
+&lt;h2 id=&quot;five-processes-in-a-trench-coat&quot;&gt;Five processes in a trench coat&lt;/h2&gt;
+&lt;p&gt;At this point I can start five Freenet processes. Do I have a network?&lt;/p&gt;
+&lt;p&gt;My favorite example of why this matters is a group of three peers happily talking to each other and another two happily talking to each other. Every process is up. Everybody has friends. You could put five little green checkmarks in a terminal and still have two networks.&lt;/p&gt;
+&lt;p&gt;Berth asks each peer who it&#39;s connected to using &lt;code&gt;fdev&lt;/code&gt;. If A says it&#39;s connected to B, we look for B to say the same thing about A and check their identities. Then we see if we can get to everybody by following those connections.&lt;/p&gt;
+&lt;p&gt;The answers come in at slightly different times, so occasionally you get one side of a story. That edge doesn&#39;t count toward connectivity. If there&#39;s another verified path between those peers, we&#39;re still good.&lt;/p&gt;
+&lt;p&gt;The fun part is that once you&#39;ve built the graph to answer that question, you can do this.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; topology&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; --format&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; mermaid&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Or, if you have Graphviz installed,&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; topology&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; --format&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; dot&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; |&lt;/span&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt; dot&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; -Tsvg&lt;/span&gt;&lt;span style=&quot;color: #8EC07C;&quot;&gt; &amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; network.svg&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;I wanted a readiness check and got a diagram of my network out of the deal.&lt;/p&gt;
+&lt;p&gt;There&#39;s also a separate integration test that publishes a real Wasm contract through one peer and checks the state through another. That tells me something made it across the network. How long it sticks around after the publisher disappears is a whole other experiment I&#39;d like to run.&lt;/p&gt;
+&lt;h2 id=&quot;it-works-on-your-computer&quot;&gt;It works on your computer&lt;/h2&gt;
+&lt;p&gt;If you&#39;re on x86_64 Linux with unprivileged user, network and PID namespaces available, you can try this out. I use NixOS, so the flake bundles the versions of Freenet and &lt;code&gt;fdev&lt;/code&gt; that Berth expects.&lt;/p&gt;
+&lt;p&gt;From a checkout, here&#39;s the Nushell version.&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #EBDBB2; background-color: #1D2021;&quot; &gt;&lt;code data-lang=&quot;nushell&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;nix&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; build&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$env.PATH&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$env.PATH&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; | prepend&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;$env.PWD&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; | path join&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; result bin&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;let&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; demo&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; =&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;mktemp -&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;d&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt; $demo&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; init&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; --&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;name&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; placeville&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; --&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;nodes&lt;/span&gt;&lt;span style=&quot;color: #D3869B;&quot;&gt; 5&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; doctor&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; up&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; peers&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; exec&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; --&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;node&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; node-3&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; fdev query&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; restart&lt;/span&gt;&lt;span style=&quot;color: #FB4934;&quot;&gt; --&lt;/span&gt;&lt;span style=&quot;color: #83A598;&quot;&gt;node&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; node-2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; inspect&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FABD2F;&quot;&gt;berth&lt;/span&gt;&lt;span style=&quot;color: #B8BB26;&quot;&gt; down&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also install the CLI with &lt;code&gt;cargo install freenet-berth --locked&lt;/code&gt;. You&#39;ll need to &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/berth#install&quot;&gt;install the runtime dependencies separately&lt;/a&gt; if you go that route.&lt;/p&gt;
+&lt;p&gt;There is one minor inconvenience with the whole private loopback thing.&lt;/p&gt;
+&lt;p&gt;My browser lives on a different computer.&lt;/p&gt;
+&lt;p&gt;Berth can now forward a port from a trusted development service inside the namespace to the host. Getting a real Freenet web app working through that setup, including the browser authorization flow, is still on the list. So are building and deploying the app itself.&lt;/p&gt;
+&lt;p&gt;Eventually I&#39;d like to be able to clone a repository, run &lt;code&gt;berth up&lt;/code&gt; and &lt;code&gt;berth open&lt;/code&gt;, and be looking at a working copy of somebody else&#39;s decentralized application.&lt;/p&gt;
+&lt;p&gt;If you&#39;re already building things on Freenet, I&#39;d love to hear how you&#39;re doing local development. What do you have to set up on a fresh checkout? What breaks when you try to run a second copy?&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ducks/berth&quot;&gt;Berth is on GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I still haven&#39;t written a single municipal ordinance.&lt;/p&gt;
+</description>
+      </item>
+    </channel>
+</rss>

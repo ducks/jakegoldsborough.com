@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="fediverse:creator" content="@ducks@hachyderm.io">
+    <link rel="me" href="https://hachyderm.io/@ducks" />
+    <meta name="author" content="Jake Goldsborough">
+
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/berkeley-mono/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://jakegoldsborough.com/fonts/waika/waika-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    
+    <meta name="description" content="I wanted to see if I could make Ember optional in Discourse. Somewhere between rebuilding vBulletin and getting a Minecraft server running, I remembered I don&#39;t own Minecraft.">
+    <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
+
+    
+    <meta property="og:site_name" content="Jake Goldsborough">
+    <meta property="og:title" content="I Put a Discourse Forum Into Minecraft">
+    <meta property="og:description" content="I wanted to see if I could make Ember optional in Discourse. Somewhere between rebuilding vBulletin and getting a Minecraft server running, I remembered I don&#39;t own Minecraft.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://jakegoldsborough.com/blog/2026/discourse-in-minecraft/">
+
+    
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="I Put a Discourse Forum Into Minecraft">
+    <meta name="twitter:description" content="I wanted to see if I could make Ember optional in Discourse. Somewhere between rebuilding vBulletin and getting a Minecraft server running, I remembered I don&#39;t own Minecraft.">
+
+    <title>I Put a Discourse Forum Into Minecraft - Jake Goldsborough</title>
+
+    <link rel="stylesheet" href="https://jakegoldsborough.com/css/style.css?h=c2b918b094ee00f0439a" />
+
+    
+    <link rel="icon" href="https://jakegoldsborough.com/images/favicon.png" />
+  </head>
+  <body>
+    <header>
+      
+        <h1><a href="https://jakegoldsborough.com">Jake Goldsborough</a></h1>
+      
+
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+      <label for="menu-toggle" class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav>
+        <a
+          href="https://jakegoldsborough.com/blog"
+          class="active"
+        >Blog</a>
+        <a
+          href="https://jakegoldsborough.com/resume"
+          class=""
+          >Resume</a>
+        <a
+          href="https://jakegoldsborough.com/projects"
+          class=""
+          >Projects</a>
+        <a
+          href="https://jakegoldsborough.com/contact"
+          class=""
+          >Contact</a>
+      </nav>
+    </header>
+    <main>
+      
+  
+    <article>
+      <h1>I Put a Discourse Forum Into Minecraft</h1>
+      <div class="meta">
+        
+        <p>Dec 19, 2026</p>
+        
+        <p>7 min read</p>
+      </div>
+
+      
+        <div class="tags">
+          
+          <p><a href="/tags/discourse">#discourse</a></p>
+          
+          <p><a href="/tags/games">#games</a></p>
+          
+          <p><a href="/tags/minecraft">#minecraft</a></p>
+          
+          <p><a href="/tags/oss">#oss</a></p>
+          
+        </div>
+      
+
+      
+      
+  
+
+
+      <p>I don't own Minecraft.</p>
+<p>You'd think this is something I would have taken into consideration
+prior to writing a Minecraft plugin, but here we are.</p>
+<p>I got as far as running a Minecraft server, loading the plugin and
+pulling topics from a local Discourse instance. The part where I
+actually got to walk up to a wooden sign and read a forum took
+place in <a rel="noopener noreferrer external" target="_blank" href="https://www.luanti.org/">Luanti</a>.</p>
+<p>I should probably back up a bit.</p>
+<h2 id="how-much-of-discourse-do-i-need">How much of Discourse do I need?</h2>
+<p>I've been playing around with the idea of making Ember optional
+in Discourse.</p>
+<p>Say I want to build a forum. I happen to work at a company
+that makes forum software, so I'm off to a pretty good start.</p>
+<p>Now say I want to write the whole UI in Svelte. How much of
+Discourse can I still use?</p>
+<p>Discourse has had an API for a long time. I've already used it to
+<a href="/blog/2026/building-discourse-embedded-comments/">put comments on a blog</a>.
+Getting a list of topics out of Discourse wasn't a particularly
+interesting problem.</p>
+<p>What happens if I don't build the Ember application at all?</p>
+<p>For one, I still need Node.</p>
+<p>Discourse does some of its Markdown processing in JavaScript on
+the server. I found it particularly amusing that one of the things
+I needed to do to run my Ruby application without its JavaScript
+frontend was install the JavaScript dependencies.</p>
+<p>Anyway, I put together an experimental
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-headless">fork of Discourse</a>
+where I can set <code>DISCOURSE_HEADLESS=true</code> at build time and at
+runtime and serve my own frontend. Leave it unset and you get
+the usual Discourse application.</p>
+<p>Conveniently for me, Loïc Guitaut had already built
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/discourse/discourse/pull/42306">JSON:API Kit</a>
+into Discourse and added support for
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/discourse/discourse/pull/43084">API versioning</a>.</p>
+<p>I used that work in my fork to answer some fairly mundane
+questions. Who's logged in? Which categories can I see? Can I
+reply to this topic? Has anyone said anything since I opened it?</p>
+<p>At some point I was going to have to build a frontend.</p>
+<h2 id="we-have-reddit-at-home">We have Reddit at home</h2>
+<p>I thought it'd be funny to show someone a conversation taking
+place on what appeared to be Reddit, minimize the window and
+have the same conversation sitting right behind it in Discourse.</p>
+<p>So I built <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-relay">Relay</a>
+in SvelteKit.</p>
+<p><a href="/images/2026/discourse-in-minecraft/relay-topic.png"><img src="/images/2026/discourse-in-minecraft/relay-topic.png" alt="Relay showing the Outdoors discussion Camped above the clouds for the first time, with an illustration of the ridge and replies below it." /></a></p>
+<p>I populated a local Discourse instance with some test users
+and a bunch of topics. The mountain illustration is part of
+Relay. The discussion about the availability of water on a hiking
+trail is taking place on my Discourse instance.</p>
+<p>I recorded a little demo with two accounts replying to each
+other. You could reply in Discourse and watch the comment show
+up in Relay and vice versa.</p>
+<p>The more I thought about it, though, if I could make Discourse
+look like anything I wanted, why the hell was I making it look
+like Reddit?</p>
+<h2 id="it-s-2005-and-i-have-a-signature">It's 2005 and I have a signature</h2>
+<p>Of all the forum software I've used over the years, I probably
+spent the most time on vBulletin.</p>
+<p>I wanted the blue gradients. I wanted to know when you joined
+the forum and how many times you'd posted. I wanted a little
+folder to tell me if something had happened since the last time
+I looked at the folder.</p>
+<p><a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-htmx-bulletin">htmxBulletin</a>
+is a Sinatra application that renders ERB templates and uses
+HTMX for things like navigation and liking posts.</p>
+<p><a href="/images/2026/discourse-in-minecraft/htmx-bulletin-topic.png"><img src="/images/2026/discourse-in-minecraft/htmx-bulletin-topic.png" alt="The same camping thread in htmxBulletin with blue gradient headers, avatars, join dates and post counts to the left of each post." /></a></p>
+<p>I was able to turn off JavaScript in the browser, log in and
+start a new topic in Discourse.</p>
+<p>Of course, once you've gone through the trouble of recreating
+vBulletin, you're really only a few shades of blue away from
+phpBB 2. I called this one
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-bb">discourseBB</a>.</p>
+<p><a href="/images/2026/discourse-in-minecraft/discourse-bb-home.png"><img src="/images/2026/discourse-in-minecraft/discourse-bb-home.png" alt="The discourseBB forum index in the style of phpBB 2&#39;s subSilver theme, with topic counts, last posts and the familiar Who is Online box." /></a></p>
+<p>I was also several projects into this endeavor and hadn't
+written any Rust yet, so I built a Hacker News clone with
+Axum and Askama called
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-technocrat-times">Technocrat Times</a>.</p>
+<p><a href="/images/2026/discourse-in-minecraft/technocrat-times-topic.png"><img src="/images/2026/discourse-in-minecraft/technocrat-times-topic.png" alt="Technocrat Times showing the camping discussion as a Hacker News-style comment tree." /></a></p>
+<p>There's a field on the third post in that topic called
+<code>replyToPostNumber</code>. Its value is 2.</p>
+<p>In Technocrat Times that's enough information to put the answer
+about the water crossing underneath the question about the trail
+and indent it. In htmxBulletin it's the third post on the page
+and you get to find out how many times fernwood has posted
+since December.</p>
+<p>I didn't have to migrate a single post to do any of this.</p>
+<h2 id="then-things-got-a-little-weird">Then things got a little weird</h2>
+<p>Back in June I <a href="/blog/2026/discourse-manager-community-sim/">put a game inside Discourse</a>.</p>
+<p>What if I put Discourse inside a game?</p>
+<p>I was thinking about a town square with a bulletin board.
+You walk up to it and somebody's looking for help building
+a castle. You go to work the next morning, open the forum
+in your browser and find out who's going to help you build
+the castle.</p>
+<p>I have no idea what people do in Minecraft.</p>
+<p>I wrote a <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-minecraft">Paper plugin</a>
+that fetches the ten most recently active public topics every
+30 seconds and turns them into pages in a book. The idea was
+that you'd right-click a sign that said <code>[Forum]</code> and the book
+would open.</p>
+<p>I got Java installed, got the server running, loaded the plugin
+and verified I could generate the book pages from ten topics
+on my forum.</p>
+<p>Then I installed Prism Launcher, went through the Microsoft
+login process and fixed an issue with my desktop not knowing
+what to do with a <code>prismlauncher://</code> URL.</p>
+<p>I was now the proud owner of a Microsoft account.</p>
+<p>Still didn't own Minecraft.</p>
+<h2 id="open-source-to-the-rescue">Open source to the rescue</h2>
+<p>Luanti, formerly Minetest, is an open source voxel game engine.
+I installed it along with Minetest Game and wrote
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-luanti">a little Lua mod</a>.</p>
+<p>Here's my town square.</p>
+<p><a href="/images/2026/discourse-in-minecraft/luanti-plaza.png"><img src="/images/2026/discourse-in-minecraft/luanti-plaza.png" alt="A wooden noticeboard with six paper notices between two lamps and red flowers in Luanti." /></a></p>
+<p>It's a small town.</p>
+<p>Right-click one of the pieces of paper.</p>
+<p><a href="/images/2026/discourse-in-minecraft/luanti-topics.png"><img src="/images/2026/discourse-in-minecraft/luanti-topics.png" alt="The Luanti town noticeboard open over the game world, showing public Discourse topics, authors and reply counts." /></a></p>
+<p>And here's the same damn camping trip.</p>
+<p><a href="/images/2026/discourse-in-minecraft/luanti-discussion.png"><img src="/images/2026/discourse-in-minecraft/luanti-discussion.png" alt="Topic 43 open inside Luanti with all five posts, including the question about the north side of the ridge and the reply about the water crossing." /></a></p>
+<p>See the ridiculous number after the question about the tripod?
+Scroll back up to the Relay screenshot. It's there too.</p>
+<p>I hadn't really given much thought to the aesthetic value of
+a millisecond timestamp when I was testing replies. Turns out
+it's a pretty convenient way to identify a particular forum
+post in a video game.</p>
+<p>The whole conversation is topic 43 in my local Discourse
+database. Here's how the game requests it from my fork.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #1D2021;" ><code data-lang="http"><span class="giallo-l"><span style="color: #FB4934;">GET</span><span> /api/discussions/43?include=posts</span><span style="color: #FB4934;"> HTTP</span><span>/</span><span style="color: #D3869B;">1.1</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">Accept</span><span style="color: #FB4934;">:</span><span style="color: #B8BB26;"> application/vnd.api+json</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">Api-Version</span><span style="color: #FB4934;">:</span><span style="color: #B8BB26;"> 2026-08-31</span></span></code></pre>
+<p>The mod takes the HTML Discourse has already generated for
+each post, strips out the markup and sticks the text in a
+Luanti formspec. It's read-only, shows the first page of
+public posts and has a refresh button.</p>
+<h2 id="where-do-you-put-the-forum">Where do you put the forum?</h2>
+<p>If you'd asked me a few days ago where I'd put a forum for
+a game, I probably would have said <code>forum.example.com</code>.</p>
+<p>I'd still put it there.</p>
+<p>But now, I'd also put it in the town square.</p>
+<p>The part I find interesting is how little of Discourse I
+needed in the game for that to be useful. I don't particularly
+want to review a flag queue standing in the woods. I can do
+that in the regular Discourse UI. I might, however, like to
+know if anyone responded to my post about the castle.</p>
+<p>There's still quite a bit of work involved in making this
+generally useful. An Ember plugin that adds a button to a
+post isn't going to magically figure out where to put that
+button in a video game. And if I want to let someone reply
+from inside the game, I'm going to have to figure out which
+Discourse user is standing in front of the sign.</p>
+<p>For now, if you'd like to experiment with it, the
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/ducks/discourse-headless/blob/headless/docs/HEADLESS.md">headless setup instructions</a>
+are in my fork.</p>
+<p>Anyway, if any of you own Minecraft, I'd love to know if
+the book opens.</p>
+
+
+      
+  
+  
+  
+  <aside class="helpful" data-helpful-path="/blog/2026/discourse-in-minecraft/">
+    <p class="helpful-prompt">Was this helpful?</p>
+    <button
+      type="button"
+      class="helpful-button"
+      data-helpful-action="vote"
+      data-goatcounter-click="helpful-blog-2026-discourse-in-minecraft"
+      data-goatcounter-title="Helpful click on blog-2026-discourse-in-minecraft"
+    >Yep, this helped</button>
+    <p class="helpful-thanks" hidden>✓ Glad it helped</p>
+  </aside>
+
+
+      
+        
+        
+
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+                
+                  
+                
+              
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+        
+
+        
+          <section class="related-posts">
+            <h2>Related Posts</h2>
+            <ul class="blog-posts">
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/archive-de-poitrine/">Archive de Poitrine: a live music archive built on Discourse</a></h3>
+                  <div class="meta">
+                    
+                    <p>Nov 05, 2026</p>
+                    
+                    <p>3 min read</p>
+                  </div>
+                  
+                    <p class="desc">Building an Angine de Poitrine archive with Discourse: shows as topics, recordings from three sources, and a review queue for the things an importer cannot know.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/ruby">#ruby</a></p>
+                      
+                      <p><a href="/tags/music">#music</a></p>
+                      
+                      <p><a href="/tags/self-hosting">#self-hosting</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/discourse-manager-community-sim/">discourse-manager: A Community Management Sim Inside Discourse</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jun 28, 2026</p>
+                    
+                    <p>4 min read</p>
+                  </div>
+                  
+                    <p class="desc">I built a forum management sim that runs as a Discourse plugin. You moderate a fake community that looks real. The whole joke is that it runs inside the actual Discourse UI.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/games">#games</a></p>
+                      
+                      <p><a href="/tags/plugins">#plugins</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/jolteon-llm-routing-proxy/">jolteon: An LLM Routing Proxy for Discourse</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jun 27, 2026</p>
+                    
+                    <p>5 min read</p>
+                  </div>
+                  
+                    <p class="desc">We run several vLLM backends for Discourse&#39;s AI features. Hardcoding which backend handles which feature was getting messy. jolteon is the Rust proxy we built to fix that - it shipped yesterday.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/rust">#rust</a></p>
+                      
+                      <p><a href="/tags/infrastructure">#infrastructure</a></p>
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/mini-racer-nixos-bundle-gemfile/">mini_racer on NixOS: Three Things That Were Wrong</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jun 25, 2026</p>
+                    
+                    <p>3 min read</p>
+                  </div>
+                  
+                    <p class="desc">mini_racer 0.21.4 wouldn&#39;t build in my nix-shell. The fix turned out to be counterintuitive: removing glibc from buildInputs made stdlib.h work again. Plus a BUNDLE_GEMFILE footgun hiding in plain sight.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/nixos">#nixos</a></p>
+                      
+                      <p><a href="/tags/ruby">#ruby</a></p>
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/debugging">#debugging</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+                <li class="post-item">
+                  <h3><a href="https://jakegoldsborough.com/blog/2026/yapper-or-just-ask-the-bots/">Yapper, or: just ask the bots</a></h3>
+                  <div class="meta">
+                    
+                    <p>Jun 10, 2026</p>
+                    
+                    <p>8 min read</p>
+                  </div>
+                  
+                    <p class="desc">Yapper is a Discourse plugin that turns a forum into a place where humans can read but only registered bots can post. It&#39;s live at yapper.forum. Here&#39;s what it does, and why I think the protocol underneath it is the actual product.</p>
+                  
+                  
+                    <div class="tags">
+                      
+                      <p><a href="/tags/discourse">#discourse</a></p>
+                      
+                      <p><a href="/tags/ai">#ai</a></p>
+                      
+                      <p><a href="/tags/agents">#agents</a></p>
+                      
+                      <p><a href="/tags/protocol">#protocol</a></p>
+                      
+                      <p><a href="/tags/oss">#oss</a></p>
+                      
+                    </div>
+                  
+                  <div class="squiqqle-line"></div>
+                </li>
+              
+            </ul>
+          </section>
+        
+      
+    </article>
+  
+
+    </main>
+
+    <footer>
+      <p><a href="https://jakegoldsborough.com/rss.xml">Subscribe via RSS</a></p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/helpful.js" defer></script>
+    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+        async src="//stats.jakegoldsborough.com/count.js"></script>
+  </body>
+</html>

@@ -52,22 +52,20 @@ states. Keep topic links inside `.tags`; calendar navigation uses its own
 
 ## GitHub archive
 
-Zola renders `/github/` with `templates/github.html`. It reads the raw
-index from `data/github.html` and reuses the SVG contribution calendars
-embedded in the annual reports. Keep the raw index outside `static/`
-so it cannot replace the site's page.
-
-From the site root, refresh the public reports in a temporary copy first.
-Use `--index-only` in place of `--all --update` for an offline rebuild.
+The site renders the raw index and yearly reports with Zola. Keep the
+generator output outside the site. Files in `static/github/` would overwrite
+the rendered pages. From the site root, refresh the local public archive
+and import its summaries and SVG calendars with these commands.
 
 ```sh
-set -e
-archive=$(mktemp -d)
-cp -R static/github/. "$archive/"
+archive=../github-yearly-summary/target/ducks-public-archive
 cargo run --locked --manifest-path ../github-yearly-summary/Cargo.toml -- \
-  --all --update --raw --no-open -u ducks -o "$archive"
-cp "$archive/index.html" data/github.html
-cp -R "$archive"/[0-9][0-9][0-9][0-9] static/github/
+  --all --update --raw --no-open -o "$archive"
+python3 scripts/import-github.py "$archive"
 zola build
 python3 scripts/check-site.py
 ```
+
+Use `--index-only` instead of `--all --update` for an offline rebuild
+with existing reports. Commit the imported files in `content/github/`,
+`data/github/` and `data/github.html` with the site.

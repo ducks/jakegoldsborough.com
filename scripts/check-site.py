@@ -50,15 +50,17 @@ require(bool(internal) and all(link.get("target") != "_blank" for link in intern
 
 archive = root / "github"
 index = Page(archive / "index.html")
-linked = {link["href"] for link in index.links if re.fullmatch(r"\d{4}/index\.html", link.get("href", ""))}
-reports = {p.relative_to(archive).as_posix() for p in archive.glob("[0-9][0-9][0-9][0-9]/index.html")}
+linked = {link["href"] for link in index.links if re.fullmatch(r"/github/\d{4}/", link.get("href", ""))}
+reports = {f"/github/{p.parent.name}/": p for p in archive.glob("[0-9][0-9][0-9][0-9]/index.html")}
 require(reports, "GitHub archive has no annual reports")
 require(index.html.count('<svg class="heat"') == len(reports), "Missing GitHub contribution calendars")
 require("Public activity only" in index.html, "Expected a public GitHub archive")
-require(linked == reports, f"GitHub archive links and reports differ: {linked ^ reports}")
-for href in sorted(reports):
-    report = archive / href
-    require(any(link.get("href") == "../index.html" for link in Page(report).links),
+require(linked == set(reports), f"GitHub archive links and reports differ: {linked ^ set(reports)}")
+for href, report in reports.items():
+    year = Page(report)
+    require('class="gh-totals"' in year.html and '<svg class="heat"' in year.html,
+            f"Annual GitHub report did not render: {href}")
+    require(any(link.get("href") == "/github/" for link in year.links),
             f"GitHub report missing archive link: {href}")
 
 print("Site smoke checks passed.")

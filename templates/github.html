@@ -4,7 +4,7 @@
 {% set raw = load_data(path="data/github.html", format="plain") %}
 {% set rows = raw | split(pat="<tbody>") | last | split(pat="</tbody>") | first | split(pat="</tr>") %}
 <section class="github-years">
-  <h1>{{ page.title }}</h1>
+  <h1>{{ section.title }}</h1>
   <p>I've been <a href="https://github.com/ducks">@ducks</a> on GitHub since June 2011.
     Pick a year to see what I worked on.</p>
   <div class="github-key">
@@ -17,11 +17,11 @@
     {% for row in rows %}
       {% if "<td>" in row %}
         {% set year = row | split(pat='href="') | last | split(pat="/") | first %}
-        {% set story = load_data(path="static/github/" ~ year ~ "/index.html", format="plain") %}
-        {# Reuse the accessible calendar in the annual report's no-script fallback. #}
-        {% set heat = story | split(pat="</noscript>") | first | split(pat="<svg ") | last | split(pat="</svg>") | first %}
-        {{ row | split(pat="</th>") | first | safe }}</th>
-        <td><svg {{ heat | safe }}</svg></td>
+        {% set report = load_data(path="data/github/" ~ year ~ ".json") %}
+        <tr><th scope="row"><a href="/github/{{ year }}/">{{ year }}</a>
+          {% if "In progress" in row %}<small>In progress</small>{% endif %}
+        </th>
+        <td>{{ report.heat | safe }}</td>
         {{ row | split(pat="</th>") | last | safe }}</tr>
       {% endif %}
     {% endfor %}

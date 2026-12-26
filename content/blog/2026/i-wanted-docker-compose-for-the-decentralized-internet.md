@@ -53,7 +53,7 @@ Then run this.
 berth up
 ```
 
-That's [Berth](https://github.com/ducks/berth).
+That's [Berth](https://berth.getmoist.dev) on [Github](https://github.com/ducks/berth).
 
 Freenet already has quite a bit of tooling. There's [fdev](https://crates.io/crates/fdev) for working with contracts and delegates, and there's even a [Rust crate for spinning up test networks](https://docs.rs/freenet-test-network/).
 

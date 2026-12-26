@@ -49,3 +49,21 @@ Use `<a class="button" href="…">` for prominent navigation and
 `static/css/buttons.css` and includes hover, keyboard focus and disabled-button
 states. Keep topic links inside `.tags`; calendar navigation uses its own
 `.advent-navigation` layout and the shared button class.
+
+## GitHub archive
+
+The sibling `github-yearly-summary` checkout generates the entire
+`static/github/` tree. Zola copies it unchanged. From the site root, run
+the following with the public GitHub account to refresh the current year
+and add missing years.
+
+```sh
+cargo run --locked --manifest-path ../github-yearly-summary/Cargo.toml -- \
+  --all --update --no-open --config github-archive.toml -o static/github
+zola build
+python3 scripts/check-site.py
+```
+
+For offline layout changes, replace `--all --update` with `--index-only`.
+Review the generated files before committing. Each annual page carries
+the summary used to rebuild the index.

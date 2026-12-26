@@ -2,6 +2,7 @@
 """Check the generated pages most affected by Zola template changes."""
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import sys
 
 
@@ -46,4 +47,16 @@ require(bool(external), "external Markdown links do not open in a new tab")
 require(all({"noopener", "noreferrer"}.issubset(link.get("rel", "").split()) for link in external), "external links are missing rel attributes")
 internal = [link for link in post.links if link.get("href", "").startswith("/")]
 require(bool(internal) and all(link.get("target") != "_blank" for link in internal), "internal links unexpectedly open in a new tab")
+
+archive = root / "github"
+index = Page(archive / "index.html")
+linked = {link["href"] for link in index.links if re.fullmatch(r"\d{4}/index\.html", link.get("href", ""))}
+reports = {p.relative_to(archive).as_posix() for p in archive.glob("[0-9][0-9][0-9][0-9]/index.html")}
+require(reports, "GitHub archive has no annual reports")
+require(linked == reports, f"GitHub archive links and reports differ: {linked ^ reports}")
+for href in sorted(reports):
+    report = archive / href
+    require(any(link.get("href") == "../index.html" for link in Page(report).links),
+            f"GitHub report missing archive link: {href}")
+
 print("Site smoke checks passed.")

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Year on GitHub</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{--bg:#0b2e1a;--ink:#eafff0;--soft:#a5d9b5;--mark:#4ac26b;--peak:#ff8266;--c0:#17452a;--c1:#1f6b3b;--c2:#2da44e;--c3:#6fdd8b;--c4:#d2ffdc;
+background:var(--bg);color:var(--ink);font:500 17px/1.45 "Avenir Next","Segoe UI Variable Display","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+body[data-look=bright]{--bg:#4ac26b;--ink:#05240f;--soft:#0b3a1b;--mark:#0b3a1b;--peak:#fff}
+body[data-look=pale]{--bg:#dafbe1;--ink:#05240f;--soft:#2c5a3b;--mark:#1a7f37;--peak:#c9351a}
+#bars{position:fixed;z-index:2;inset:max(12px,env(safe-area-inset-top)) 16px auto;display:flex;gap:5px}
+#bars button{flex:1;height:28px;padding:0;border:0;background:none;cursor:pointer}
+#bars button::before{content:"";display:block;height:4px;border-radius:2px;background:var(--ink);opacity:.28}
+#bars button.on::before{opacity:1}
+main{height:100%}
+section{height:100%;display:none;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,44px);max-width:1080px;margin:auto;padding:56px max(24px,5vw) 88px;overflow-y:auto}
+section.on{display:flex}
+section>:first-child{margin-top:auto}section>:last-child{margin-bottom:auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(76px,21vw,260px);line-height:.82;font-weight:800;letter-spacing:-.05em}
+h2{font-size:clamp(34px,6.4vw,68px);line-height:1.03;font-weight:800;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+p{font-size:clamp(17px,2.2vw,22px);color:var(--soft);max-width:38em}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(1px,.28vw,4px)}
+.heat i{aspect-ratio:1;border-radius:22%}
+.cols{display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px);height:min(38vh,340px)}
+.cols div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--soft);white-space:nowrap}
+.cols i{display:block;background:var(--mark);border-radius:4px 4px 0 0}
+.cols b{color:var(--ink);font-size:15px}
+.cols .peak i,.rows .peak i{background:var(--peak)}
+.cols span{height:22px;padding-top:4px;overflow:visible}
+.rows{display:grid;gap:clamp(12px,2.2vh,22px)}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:clamp(17px,2.4vw,24px);font-weight:700}
+.rows span{overflow-wrap:anywhere}
+.rows i{grid-column:1/-1;height:12px;background:var(--mark);border-radius:0 4px 4px 0}
+.rows.dense{gap:clamp(7px,1.3vh,14px)}
+.rows.dense div{font-size:clamp(16px,1.6vw,18px);line-height:1.3}
+.rows.dense i{height:8px}
+.nums{display:flex;flex-wrap:wrap;gap:24px clamp(28px,6vw,72px)}
+.nums b{display:block;font-size:clamp(44px,8vw,88px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.nums span{color:var(--soft)}
+.rows+.nums b{font-size:clamp(32px,4.4vw,48px)}
+canvas{height:min(66vh,780px);max-width:100%;object-fit:contain;align-self:center;border-radius:14px}
+nav{position:fixed;z-index:2;inset:auto 0 max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+nav button,#save{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+#save{align-self:center;background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--peak);outline-offset:2px}
+nav button:disabled{opacity:.35;cursor:default}
+#tip{position:fixed;z-index:3;pointer-events:none;background:#05240f;color:#eafff0;border:1px solid #6fdd8b;border-radius:6px;padding:5px 9px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="bars"></div>
+<main></main>
+<nav><button id="prev">Back</button><button id="next">Next</button></nav>
+<div id="tip" hidden></div>
+<script>
+{
+const D = {"login":"ducks","year":2022,"public_only":true,"through":null,"total":0,"commits":0,"issues":0,"pull_requests":0,"merged_pull_requests":0,"reviews":0,"repo_count":0,"days":[["2022-01-01",0],["2022-01-02",0],["2022-01-03",0],["2022-01-04",0],["2022-01-05",0],["2022-01-06",0],["2022-01-07",0],["2022-01-08",0],["2022-01-09",0],["2022-01-10",0],["2022-01-11",0],["2022-01-12",0],["2022-01-13",0],["2022-01-14",0],["2022-01-15",0],["2022-01-16",0],["2022-01-17",0],["2022-01-18",0],["2022-01-19",0],["2022-01-20",0],["2022-01-21",0],["2022-01-22",0],["2022-01-23",0],["2022-01-24",0],["2022-01-25",0],["2022-01-26",0],["2022-01-27",0],["2022-01-28",0],["2022-01-29",0],["2022-01-30",0],["2022-01-31",0],["2022-02-01",0],["2022-02-02",0],["2022-02-03",0],["2022-02-04",0],["2022-02-05",0],["2022-02-06",0],["2022-02-07",0],["2022-02-08",0],["2022-02-09",0],["2022-02-10",0],["2022-02-11",0],["2022-02-12",0],["2022-02-13",0],["2022-02-14",0],["2022-02-15",0],["2022-02-16",0],["2022-02-17",0],["2022-02-18",0],["2022-02-19",0],["2022-02-20",0],["2022-02-21",0],["2022-02-22",0],["2022-02-23",0],["2022-02-24",0],["2022-02-25",0],["2022-02-26",0],["2022-02-27",0],["2022-02-28",0],["2022-03-01",0],["2022-03-02",0],["2022-03-03",0],["2022-03-04",0],["2022-03-05",0],["2022-03-06",0],["2022-03-07",0],["2022-03-08",0],["2022-03-09",0],["2022-03-10",0],["2022-03-11",0],["2022-03-12",0],["2022-03-13",0],["2022-03-14",0],["2022-03-15",0],["2022-03-16",0],["2022-03-17",0],["2022-03-18",0],["2022-03-19",0],["2022-03-20",0],["2022-03-21",0],["2022-03-22",0],["2022-03-23",0],["2022-03-24",0],["2022-03-25",0],["2022-03-26",0],["2022-03-27",0],["2022-03-28",0],["2022-03-29",0],["2022-03-30",0],["2022-03-31",0],["2022-04-01",0],["2022-04-02",0],["2022-04-03",0],["2022-04-04",0],["2022-04-05",0],["2022-04-06",0],["2022-04-07",0],["2022-04-08",0],["2022-04-09",0],["2022-04-10",0],["2022-04-11",0],["2022-04-12",0],["2022-04-13",0],["2022-04-14",0],["2022-04-15",0],["2022-04-16",0],["2022-04-17",0],["2022-04-18",0],["2022-04-19",0],["2022-04-20",0],["2022-04-21",0],["2022-04-22",0],["2022-04-23",0],["2022-04-24",0],["2022-04-25",0],["2022-04-26",0],["2022-04-27",0],["2022-04-28",0],["2022-04-29",0],["2022-04-30",0],["2022-05-01",0],["2022-05-02",0],["2022-05-03",0],["2022-05-04",0],["2022-05-05",0],["2022-05-06",0],["2022-05-07",0],["2022-05-08",0],["2022-05-09",0],["2022-05-10",0],["2022-05-11",0],["2022-05-12",0],["2022-05-13",0],["2022-05-14",0],["2022-05-15",0],["2022-05-16",0],["2022-05-17",0],["2022-05-18",0],["2022-05-19",0],["2022-05-20",0],["2022-05-21",0],["2022-05-22",0],["2022-05-23",0],["2022-05-24",0],["2022-05-25",0],["2022-05-26",0],["2022-05-27",0],["2022-05-28",0],["2022-05-29",0],["2022-05-30",0],["2022-05-31",0],["2022-06-01",0],["2022-06-02",0],["2022-06-03",0],["2022-06-04",0],["2022-06-05",0],["2022-06-06",0],["2022-06-07",0],["2022-06-08",0],["2022-06-09",0],["2022-06-10",0],["2022-06-11",0],["2022-06-12",0],["2022-06-13",0],["2022-06-14",0],["2022-06-15",0],["2022-06-16",0],["2022-06-17",0],["2022-06-18",0],["2022-06-19",0],["2022-06-20",0],["2022-06-21",0],["2022-06-22",0],["2022-06-23",0],["2022-06-24",0],["2022-06-25",0],["2022-06-26",0],["2022-06-27",0],["2022-06-28",0],["2022-06-29",0],["2022-06-30",0],["2022-07-01",0],["2022-07-02",0],["2022-07-03",0],["2022-07-04",0],["2022-07-05",0],["2022-07-06",0],["2022-07-07",0],["2022-07-08",0],["2022-07-09",0],["2022-07-10",0],["2022-07-11",0],["2022-07-12",0],["2022-07-13",0],["2022-07-14",0],["2022-07-15",0],["2022-07-16",0],["2022-07-17",0],["2022-07-18",0],["2022-07-19",0],["2022-07-20",0],["2022-07-21",0],["2022-07-22",0],["2022-07-23",0],["2022-07-24",0],["2022-07-25",0],["2022-07-26",0],["2022-07-27",0],["2022-07-28",0],["2022-07-29",0],["2022-07-30",0],["2022-07-31",0],["2022-08-01",0],["2022-08-02",0],["2022-08-03",0],["2022-08-04",0],["2022-08-05",0],["2022-08-06",0],["2022-08-07",0],["2022-08-08",0],["2022-08-09",0],["2022-08-10",0],["2022-08-11",0],["2022-08-12",0],["2022-08-13",0],["2022-08-14",0],["2022-08-15",0],["2022-08-16",0],["2022-08-17",0],["2022-08-18",0],["2022-08-19",0],["2022-08-20",0],["2022-08-21",0],["2022-08-22",0],["2022-08-23",0],["2022-08-24",0],["2022-08-25",0],["2022-08-26",0],["2022-08-27",0],["2022-08-28",0],["2022-08-29",0],["2022-08-30",0],["2022-08-31",0],["2022-09-01",0],["2022-09-02",0],["2022-09-03",0],["2022-09-04",0],["2022-09-05",0],["2022-09-06",0],["2022-09-07",0],["2022-09-08",0],["2022-09-09",0],["2022-09-10",0],["2022-09-11",0],["2022-09-12",0],["2022-09-13",0],["2022-09-14",0],["2022-09-15",0],["2022-09-16",0],["2022-09-17",0],["2022-09-18",0],["2022-09-19",0],["2022-09-20",0],["2022-09-21",0],["2022-09-22",0],["2022-09-23",0],["2022-09-24",0],["2022-09-25",0],["2022-09-26",0],["2022-09-27",0],["2022-09-28",0],["2022-09-29",0],["2022-09-30",0],["2022-10-01",0],["2022-10-02",0],["2022-10-03",0],["2022-10-04",0],["2022-10-05",0],["2022-10-06",0],["2022-10-07",0],["2022-10-08",0],["2022-10-09",0],["2022-10-10",0],["2022-10-11",0],["2022-10-12",0],["2022-10-13",0],["2022-10-14",0],["2022-10-15",0],["2022-10-16",0],["2022-10-17",0],["2022-10-18",0],["2022-10-19",0],["2022-10-20",0],["2022-10-21",0],["2022-10-22",0],["2022-10-23",0],["2022-10-24",0],["2022-10-25",0],["2022-10-26",0],["2022-10-27",0],["2022-10-28",0],["2022-10-29",0],["2022-10-30",0],["2022-10-31",0],["2022-11-01",0],["2022-11-02",0],["2022-11-03",0],["2022-11-04",0],["2022-11-05",0],["2022-11-06",0],["2022-11-07",0],["2022-11-08",0],["2022-11-09",0],["2022-11-10",0],["2022-11-11",0],["2022-11-12",0],["2022-11-13",0],["2022-11-14",0],["2022-11-15",0],["2022-11-16",0],["2022-11-17",0],["2022-11-18",0],["2022-11-19",0],["2022-11-20",0],["2022-11-21",0],["2022-11-22",0],["2022-11-23",0],["2022-11-24",0],["2022-11-25",0],["2022-11-26",0],["2022-11-27",0],["2022-11-28",0],["2022-11-29",0],["2022-11-30",0],["2022-12-01",0],["2022-12-02",0],["2022-12-03",0],["2022-12-04",0],["2022-12-05",0],["2022-12-06",0],["2022-12-07",0],["2022-12-08",0],["2022-12-09",0],["2022-12-10",0],["2022-12-11",0],["2022-12-12",0],["2022-12-13",0],["2022-12-14",0],["2022-12-15",0],["2022-12-16",0],["2022-12-17",0],["2022-12-18",0],["2022-12-19",0],["2022-12-20",0],["2022-12-21",0],["2022-12-22",0],["2022-12-23",0],["2022-12-24",0],["2022-12-25",0],["2022-12-26",0],["2022-12-27",0],["2022-12-28",0],["2022-12-29",0],["2022-12-30",0],["2022-12-31",0]],"active_days":0,"busiest":null,"streak":null,"months":[0,0,0,0,0,0,0,0,0,0,0,0],"hours":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"weekdays":[0,0,0,0,0,0,0],"logged_commits":0,"merge_commits":0,"contributed":[],"languages":[],"words":[],"persona":null,"stars":1,"total_stars":105,"forks":0,"releases":0,"downloads":0,"stars_capped":false,"forks_capped":false,"starred_repos":[["ducks/node-cannabis-reports",1]],"downloaded_repos":[],"merged_elsewhere":0,"project_count":0,"projects":[],"biggest_project":null};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => n.toLocaleString('en-US');
+const count = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`;
+const utc = d => new Date(d + 'T00:00:00Z');
+const day = d => utc(d).toLocaleDateString('en-US', {month: 'long', day: 'numeric', timeZone: 'UTC'});
+const hour = h => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
+// "10-11 am", or "11 am-12 pm" when the hour crosses noon or midnight.
+const hourRange = h => {
+  const end = (h + 1) % 24, same = h < 12 === end < 12;
+  return `${same ? h % 12 || 12 : hour(h)}-${hour(end)}`;
+};
+const peak = a => a.indexOf(Math.max(...a));
+const short = name => name.startsWith(D.login + '/') ? name.slice(D.login.length + 1) : name;
+
+// Quartiles of active days, so one huge day does not flatten the rest.
+const active = D.days.map(d => d[1]).filter(Boolean).sort((a, b) => a - b);
+const cuts = [.25, .5, .75].map(q => active[Math.floor(q * active.length)]);
+const level = n => n ? 1 + cuts.filter(c => n > c).length : 0;
+const offset = D.days.length ? utc(D.days[0][0]).getUTCDay() : 0;
+
+const heat = () => `<div class="heat" role="img" aria-label="Contributions per day">${D.days.map(([d, n], i) =>
+  `<i style="background:var(--c${level(n)})${i ? '' : `;grid-row-start:${offset + 1}`}" data-tip="${day(d)}: ${num(n)}"></i>`).join('')}</div>`;
+const cols = (values, label, tip) => {
+  const max = Math.max(...values), top = peak(values);
+  return `<div class="cols">${values.map((n, i) =>
+    `<div${i === top ? ' class="peak"' : ''} data-tip="${tip(i)}: ${num(n)}">${i === top ? `<b>${num(n)}</b>` : ''}<i style="height:${n / max * 84}%"></i><span>${label(i)}</span></div>`).join('')}</div>`;
+};
+const rows = (list, dense) => `<div class="rows${dense ? ' dense' : ''}">${list.map(([name, n], i) =>
+  `<div${i ? '' : ' class="peak"'}><span>${esc(name)}</span><b>${num(n)}</b><i style="width:${n / list[0][1] * 100}%"></i></div>`).join('')}</div>`;
+
+const slides = [['', `<h1>${D.year}</h1><h2>${esc(D.login)}'s year on GitHub</h2>${heat()}<p>${D.through ? `So far, through ${day(D.through)}. ` : ''}${D.public_only ? 'Public activity only.' : ''}</p>`]];
+const add = (when, look, make) => { if (when) slides.push([look, make()]); };
+
+add(true, 'bright', () => `<h1 style="font-size:clamp(68px,19vw,230px)">${num(D.total)}</h1><h2>${D.total === 1 ? 'contribution' : 'contributions'}</h2>
+  <p>${count(D.commits, 'commit')} across ${count(D.repo_count, 'repository', 'repositories')}.${D.busiest ? ` The biggest day was ${day(D.busiest[0])}, with ${num(D.busiest[1])}.` : ''}</p>`);
+add(D.busiest, 'pale', () => `<h2>${MONTHS[peak(D.months)]} was the big one</h2>${cols(D.months, i => MONTHS[i][0], i => MONTHS[i])}<p>Contributions per month.</p>`);
+add(D.streak, '', () => `<h1>${num(D.streak.length)}</h1><h2>${D.streak.length === 1 ? 'day was the longest streak' : 'days in a row'}</h2>
+  <p>${D.streak.length > 1 ? `${day(D.streak.start)} to ${day(D.streak.end)}. ` : ''}Active on ${num(D.active_days)} of ${count(D.days.length, 'day')}.</p>${heat()}`);
+add(D.logged_commits, 'bright', () => `<h2>${esc(D.persona)}. Commits peak at ${hour(peak(D.hours))}.</h2>${cols(D.hours, i => i % 6 ? '' : hour(i), hour)}
+  <p>${WEEKDAYS[peak(D.weekdays)]} is the busiest day of the week. Local time, from ${count(D.logged_commits, 'commit')} on default branches.</p>`);
+add(D.contributed.length, 'pale', () => `<h2>${D.contributed.length > 1 ? `Top ${D.contributed.length} repositories` : 'One repository got it all'}</h2>${rows(D.contributed.map(([r, n]) => [short(r), n]), true)}
+  <p>Commits, pull requests, issues and reviews added up.</p>`);
+add(D.languages.length, '', () => `<h2>Mostly ${esc(D.languages[0][0])}</h2>${rows(D.languages)}<p>Commits, by each repository's main language.</p>`);
+add(D.pull_requests + D.issues + D.reviews, 'bright', () => `<h2>Beyond the commits</h2><div class="nums">${[
+  [D.pull_requests, 'pull requests opened'], [D.merged_pull_requests, 'pull requests merged'], [D.issues, 'issues opened'], [D.reviews, 'pull requests reviewed'],
+].map(([n, l]) => `<div><b>${num(n)}</b><span>${l}</span></div>`).join('')}</div>`);
+add(D.stars + D.forks + D.downloads, '', () => {
+  const stars = D.starred_repos[0], downloads = D.downloaded_repos[0];
+  return `<h2>${D.stars ? `${num(D.stars)}${D.stars_capped ? '+' : ''} new ${D.stars === 1 ? 'star' : 'stars'}` : 'People put it to use'}</h2>
+    ${stars || downloads ? rows((stars ? D.starred_repos : D.downloaded_repos).map(([r, n]) => [short(r), n])) : ''}
+    <div class="nums">${[
+      [num(D.downloads), 'release downloads', D.downloads], [num(D.forks) + (D.forks_capped ? '+' : ''), 'new forks', D.forks], [num(D.total_stars), 'stars all time', D.total_stars],
+    ].filter(n => n[2]).map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+    ${downloads ? `<p>${esc(short(downloads[0]))} was downloaded most, ${count(downloads[1], 'time')}. Counts files from the ${count(D.releases, 'release')} published in ${D.year}.</p>` : ''}`;
+});
+add(D.projects.length, 'bright', () => `<h2>${count(D.merged_elsewhere, 'pull request')} merged into other people's projects</h2>${rows(D.projects)}
+  <p>${count(D.project_count, 'project')} in all.${D.biggest_project[1] ? ` The most popular is ${esc(D.biggest_project[0])}, with ${count(D.biggest_project[1], 'star')}.` : ''}</p>`);
+add(D.words.length, 'pale', () => `<h2>Favorite way to start a commit: "${esc(D.words[0][0])}"</h2>${rows(D.words)}<p>First word of the commit message.${D.merge_commits ? ` ${count(D.merge_commits, 'merge commit')} not counted.` : ''}</p>`);
+add(true, '', () => `<canvas width="1080" height="1350" role="img" aria-label="Summary card"></canvas><button id="save">Save image</button>`);
+
+$('main').innerHTML = slides.map(s => `<section>${s[1]}</section>`).join('');
+$('#bars').innerHTML = slides.map((_, i) => `<button aria-label="Slide ${i + 1}"></button>`).join('');
+document.title = `${D.login}'s ${D.year} on GitHub`;
+
+const drawCard = canvas => {
+  const c = canvas.getContext('2d'), family = getComputedStyle(document.body).fontFamily;
+  const shades = ['#17452a', '#1f6b3b', '#2da44e', '#6fdd8b', '#d2ffdc'];
+  const text = (s, x, y, size, color, weight = 800, width = 920) => {
+    c.fillStyle = color;
+    do c.font = `${weight} ${size}px ${family}`; while (c.measureText(s).width > width && --size > 12);
+    c.fillText(s, x, y);
+  };
+  c.fillStyle = '#0b2e1a';
+  c.fillRect(0, 0, 1080, 1350);
+  text(String(D.year), 80, 250, 230, '#eafff0');
+  text(`${D.login} on GitHub`, 80, 335, 52, '#a5d9b5', 700);
+  const step = 920 / 54;
+  D.days.forEach(([, n], i) => {
+    c.fillStyle = shades[level(n)];
+    c.fillRect(80 + Math.floor((i + offset) / 7) * step, 395 + (i + offset) % 7 * step, step - 3, step - 3);
+  });
+  const facts = [
+    [num(D.total), 'contributions'],
+    [num(D.repo_count), 'repositories'],
+    D.streak && [count(D.streak.length, 'day'), 'longest streak'],
+    [num(D.merged_pull_requests), 'pull requests merged'],
+    D.languages.length && [D.languages[0][0], 'top language'],
+    D.contributed.length && [short(D.contributed[0][0]), 'top repository'],
+    D.logged_commits && [hourRange(peak(D.hours)), 'favorite time to commit'],
+    D.stars ? [num(D.stars) + (D.stars_capped ? '+' : ''), 'new stars'] : D.busiest && [day(D.busiest[0]), 'biggest day'],
+  ].filter(Boolean);
+  facts.forEach(([value, label], i) => {
+    const x = 80 + i % 2 * 480, y = 645 + Math.floor(i / 2) * 180;
+    text(value, x, y, 68, '#eafff0', 800, 440);
+    text(label, x, y + 44, 30, '#a5d9b5', 500, 440);
+  });
+};
+drawCard($('canvas'));
+$('#save').onclick = () => $('canvas').toBlob(blob => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `github-${D.login}-${D.year}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+let at = 0;
+const show = i => {
+  at = Math.max(0, Math.min(slides.length - 1, i));
+  document.querySelectorAll('section').forEach((s, n) => s.classList.toggle('on', n === at));
+  document.querySelectorAll('#bars button').forEach((b, n) => b.classList.toggle('on', n <= at));
+  document.body.dataset.look = slides[at][0];
+  $('#prev').disabled = at === 0;
+  $('#next').disabled = at === slides.length - 1;
+  $('#tip').hidden = true;
+  history.replaceState(null, '', '#' + (at + 1));
+};
+$('#prev').onclick = () => show(at - 1);
+$('#next').onclick = () => show(at + 1);
+document.querySelectorAll('#bars button').forEach((b, i) => b.onclick = () => show(i));
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') show(at + 1);
+  if (e.key === 'ArrowLeft') show(at - 1);
+});
+let startX = 0, startY = 0;
+addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, {passive: true});
+addEventListener('touchend', e => {
+  const x = e.changedTouches[0].clientX - startX, y = e.changedTouches[0].clientY - startY;
+  if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) show(at + (x < 0 ? 1 : -1));
+});
+addEventListener('pointermove', e => {
+  const target = e.target.closest?.('[data-tip]'), tip = $('#tip');
+  tip.hidden = !target;
+  if (!target) return;
+  tip.textContent = target.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.max(e.clientY - 40, 8) + 'px';
+});
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+}
+</script>
+</body>
+</html>

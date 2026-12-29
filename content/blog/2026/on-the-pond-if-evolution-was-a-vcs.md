@@ -1,6 +1,6 @@
 ---
 title: "On the Pond: If Evolution Was a VCS"
-date: 2026-12-27
+date: 2026-12-29
 description: "I wanted a forum in my GitHub README. I ended up with a pond full of ducks, a daily census, and a blame command that can tell you where a duck got its wings."
 taxonomies:
   tags:
@@ -196,17 +196,28 @@ I think that's my favorite part of this whole thing. I can ask "what would
 have happened if I hadn't shipped that release yesterday" and get a diff
 of the ducks.
 
+## "Serverless"
+
+Most of the day the pond is a directory in a Git repo.
+
+The whole thing runs in GitHub Actions. Every morning the
+[census workflow](https://github.com/ducks/on-the-pond/blob/main/.github/workflows/census.yml)
+checks out yesterday's pond and builds the Rust binary. It replays
+[`history.jsonl`](https://github.com/ducks/on-the-pond/blob/main/lake/history.jsonl),
+gets the latest followers and activity from GitHub, advances the world a
+day and draws sixteen frames of a GIF. The workflow commits the day's
+work and GitHub throws the machines away.
+
+Tomorrow I get a brand new computer and all the same ducks.
+
 ## Meanwhile, back in the README
 
-The part of all this that runs in your browser is a GIF.
+The part of all this that runs in your browser is a GIF. My profile has
+one line of Markdown pointing at it. The water moves considerably more
+often than the ducks age.
 
-Rust replays a [JSONL file](https://github.com/ducks/on-the-pond/blob/main/lake/history.jsonl),
-advances the world a day, draws sixteen frames and writes out the GIF.
-The workflow commits the whole day's work together. My profile has one
-line of Markdown pointing at it. The water moves considerably more often than
-the ducks age.
-
-Underneath the picture there's a little **Find your duck** section. Open
+Later that morning a [second workflow](https://github.com/ducks/ducks/blob/main/.github/workflows/pond-directory.yml)
+updates the little **Find your duck** section underneath the picture. Open
 it and find your GitHub username. You can see your duck's genome, where
 it lives and, eventually, who its children are. The directory is public,
 including the Git history, so your name and specimen number will still

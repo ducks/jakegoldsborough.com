@@ -1,5 +1,6 @@
 +++
 title = "Projects"
+description = "Explore Jake Goldsborough’s projects, from terminal tools and self-hosted software to a coffee roastery and a simulated town."
 path = "projects"
 +++
 

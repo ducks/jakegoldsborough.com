@@ -7,21 +7,43 @@
     <link rel="me" href="https://hachyderm.io/@ducks" />
     <meta name="author" content="Jake Goldsborough">
 
-    {% set page_description = page?.description | default(value="A blog about NixOS, self-hosting, Rust projects, and other tech musings. Maybe some meatspace stuff as well.") %}
+    {% set social_title = page?.title | default(value=config.title) %}
+    {% set page_description = page?.description | default(value=config.description) %}
+    {% if section is defined and section.path != "/" %}
+      {% set social_title = section.title ~ " – " ~ config.title %}
+      {% if section.description %}
+        {% set page_description = section.description %}
+      {% else %}
+        {% set page_description = "Writing by Jake Goldsborough from " ~ section.title ~ "." %}
+      {% endif %}
+    {% elif term is defined %}
+      {% set social_title = "#" ~ term.name ~ " – " ~ config.title %}
+      {% set page_description = "Articles by Jake Goldsborough tagged " ~ term.name ~ "." %}
+    {% elif taxonomy is defined %}
+      {% set social_title = "All tags – " ~ config.title %}
+      {% set page_description = "Browse Jake Goldsborough’s writing by topic." %}
+    {% endif %}
+    {% set social_image = get_url(path="images/duck-social.png") %}
+    {% set image_alt = "Jake Goldsborough’s duck logo with two black eyes and an orange bill on cream paper." %}
     <meta name="description" content="{{ page_description }}">
     <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
 
-    {# Open Graph meta tags #}
     <meta property="og:site_name" content="{{ config.title }}">
-    <meta property="og:title" content="{% if page?.title %}{{ page?.title }}{% else %}{{ config.title }}{% endif %}">
+    <meta property="og:title" content="{{ social_title }}">
     <meta property="og:description" content="{{ page_description }}">
-    <meta property="og:type" content="{% if page is defined %}article{% else %}website{% endif %}">
+    <meta property="og:type" content="{% if page?.date %}article{% else %}website{% endif %}">
     <meta property="og:url" content="{{ current_url | default(value=config.base_url) }}">
+    <meta property="og:image" content="{{ social_image }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ image_alt }}">
 
-    {# Twitter Card meta tags #}
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="{% if page?.title %}{{ page?.title }}{% else %}{{ config.title }}{% endif %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ social_title }}">
     <meta name="twitter:description" content="{{ page_description }}">
+    <meta name="twitter:image" content="{{ social_image }}">
+    <meta name="twitter:image:alt" content="{{ image_alt }}">
 
     <title>{% block title %}{% if page?.title %}{{ page?.title }} - {% endif %}{{ config.title }}{% endblock %}</title>
 

@@ -1,5 +1,6 @@
 +++
 title = "Wavy Border Demo"
+description = "Jake Goldsborough’s demonstration of wavy borders on the web."
 path = "wavy-border-demo"
 +++
 

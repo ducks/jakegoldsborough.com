@@ -1,0 +1,19 @@
+{% set destination = project.url | trim_start(pat="https://jakegoldsborough.com/") %}
+{% set external = destination == project.url %}
+{% if not external %}{% set destination = "/" ~ destination %}{% endif %}
+{% if project.repo and show_source %}
+<div class="row project-with-site">
+  <span>{{ project.name }}</span>
+  <small>{{ project.description }}</small>
+  <div class="project-links type">
+    <a class="project-site" href="{{ destination }}"{% if external %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ project.name }} — {{ project.url }}">{{ project.url | trim_start(pat="https://") | trim_end(pat="/") }} {% if external %}↗{% else %}→{% endif %}</a>
+    <a href="{{ project.repo }}" aria-label="{{ project.name }} on GitHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</div>
+{% else %}
+<div><a class="row" href="{{ destination }}"{% if external %} target="_blank" rel="noopener noreferrer"{% endif %}>
+  <span>{{ project.name }}</span>
+  <small>{{ project.description }}</small>
+  <b aria-hidden="true">{% if external %}↗{% else %}→{% endif %}</b>
+</a></div>
+{% endif %}

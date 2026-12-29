@@ -2,6 +2,7 @@
 """Check the generated pages most affected by Zola template changes."""
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -34,11 +35,41 @@ resume = Page(root / "resume/index.html")
 projects = Page(root / "projects/index.html")
 post = Page(root / "blog/2025/nixos-daily-driver-2/index.html")
 code_post = Page(root / "blog/2025/building-yaks-virtual-currency-part-3/index.html")
-require(home.html.count('class="post-item"') >= 3, "home page is missing posts")
+require(home.html.count('class="post-item"') == 3, "expected three recent posts")
+require('aria-label="Jake Goldsborough"' in home.html and 'id="theme-toggle"' in home.html,
+        "missing homepage identity or theme control")
+require('fetchpriority="high"' in home.html and 'type="image/webp"' in home.html,
+        "missing priority cover illustration")
+require(any(link.get("href", "").startswith("/tags/") for link in home.links),
+        "recent posts are missing tags")
 require(blog.html.count('class="post-item"') >= 100, "blog index is missing posts")
-for name, page in (("home page", home), ("résumé", resume)):
-    require("General Purpose Software Engineer" in ''.join(page.text), f"{name} is missing the expected role heading")
+require(not any(link.get("href") == "/about/" for page in (home, resume, Page(root / "contact/index.html"))
+                for link in page.links), "obsolete About link")
+require(not (root / "about").exists(), "obsolete About route")
+require("General Purpose Software Engineer" in ''.join(resume.text), "résumé is missing the expected role heading")
 require("replaybook" in ''.join(projects.text), "projects component did not render")
+require(any(link.get("href", "").rstrip("/") == "https://replaybook.dev"
+            for link in projects.links), "project link rendered as Markdown code")
+for asset in ("duck.svg", "images/paper.png", "rss.xml"):
+    require((root / asset).is_file(), f"Missing shared asset: {asset}")
+for route in ("standards", "outernet", "contact"):
+    require((root / route / "index.html").is_file(), f"Missing page: {route}")
+lost = Page(root / "404.html")
+require("Fig. 404 — Search in progress" in "".join(lost.text), "Missing duck caption")
+require("Page not found. I checked under here, too." in "".join(lost.text), "Missing 404 copy")
+neural = Page(root / "blog/2026/can-you-prove-you-fixed-a-neural-network/index.html")
+headers = json.loads((Path(__file__).resolve().parents[1] / "data/headers.json").read_text())
+for header in headers:
+    route = header["url"].removeprefix("https://jakegoldsborough.com/").rstrip("/")
+    article = (root / route / "index.html").read_text()
+    for theme in ("light", "dark"):
+        src = "headers/" + header[f"{theme}_svg"]
+        require((root / src).is_file(), f"missing {src}")
+        require(f'src="/{src}"' in article and f'src="/{src}"' in blog.html,
+                f"incorrect {theme} diagram for {route}")
+require(any(link.get("href") == "#rewrite-it-in-rattle" for link in neural.links)
+        and 'id="rewrite-it-in-rattle"' in neural.html, "Missing article contents link")
+require('window.print()' in resume.html, "Missing résumé print action")
 require('class="post-series"' in post.html, "series navigation did not render")
 require('class="helpful-button"' in post.html, "helpful widget did not render")
 require('{{#if (eq feature.id "custom_flair")}}' in ''.join(code_post.text), "literal template example changed")

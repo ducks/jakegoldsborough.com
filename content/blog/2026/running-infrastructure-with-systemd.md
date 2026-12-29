@@ -30,7 +30,7 @@ The VPS hosts:
 - **Gitea** - Git hosting at code.jakegoldsborough.com
 - **Woodpecker CI** - Continuous integration (idle for now)
 - **Scrob** - Music scrobbling server (see [previous
-  post](https://jakegoldsborough.com/blog/2026/building-scrob-self-hosted-scrobbling/))
+  post](@/blog/2026/building-scrob-self-hosted-scrobbling.md))
 - **GoatCounter** (3 instances) - Analytics for multiple sites
 - **Caddy** - Reverse proxy with automatic HTTPS
 - **PostgreSQL** - Shared database for Gitea, Woodpecker, and Scrob
@@ -213,7 +213,7 @@ That's enough.
 ## Links
 
 - [burrow-systemd](https://github.com/ducks/burrow-systemd)
-- [Scrob blog post](https://jakegoldsborough.com/blog/2026/building-scrob-self-hosted-scrobbling/)
+- [Scrob blog post](@/blog/2026/building-scrob-self-hosted-scrobbling.md)
 - [Gitea](https://about.gitea.com/)
 - [Woodpecker CI](https://woodpecker-ci.org/)
 - [GoatCounter](https://www.goatcounter.com/)

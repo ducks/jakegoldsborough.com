@@ -1,0 +1,21 @@
+{% component article_figure(post) %}
+  {% set headers = load_data(path="data/headers.json") %}
+  {# Use the production origin even during local previews. #}
+  {% set url = "https://jakegoldsborough.com" ~ post.path %}
+  {% set date = post.date | date(format="%b %d, %Y") %}
+  {% set art = false %}
+  {% for header in headers %}
+    {% if header.url == url or header.url ~ "/" == url or header.url == url ~ "/" %}
+      {% set_global art = header %}
+      {% break %}
+    {% elif header.title == post.title and header.date == date %}
+      {% set_global art = header %}
+    {% endif %}
+  {% endfor %}
+  {% if art %}
+    <div class="article-figure">
+      <img class="day" src="/headers/{{ art.light_svg }}" width="1200" height="964" alt="{{ art.alt }}" loading="lazy">
+      <img class="night" src="/headers/{{ art.dark_svg }}" width="1200" height="964" alt="{{ art.alt }}" loading="lazy">
+    </div>
+  {% endif %}
+{% endcomponent article_figure %}

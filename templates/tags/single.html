@@ -1,36 +1,15 @@
 {% extends "base.html" %}
-
 {% block content %}
-  <section class="tagged-posts">
-    <h1>Posts tagged "{{ term.name }}"</h1>
-
-    {% if term.pages | length > 0 %}
-      <ul class="blog-posts">
-        {% for page in term.pages %}
-          <li class="post-item">
-            <h3><a href="{{ page.permalink }}">{{ page.title }}</a></h3>
-            <div class="meta">
-              {% if page.date %}
-              <p>{{ page.date | date(format="%b %d, %Y") }}</p>
-              {% endif %}
-              <p>{{ page.reading_time }} min read</p>
-            </div>
-            {% if page.description %}
-              <p class="desc">{{ page.description }}</p>
-            {% endif %}
-            {% if page.taxonomies and page.taxonomies.tags %}
-              <div class="tags">
-                {% for tag in page.taxonomies.tags %}
-                <p><a href="/tags/{{ tag | slugify }}">#{{ tag }}</a></p>
-                {% endfor %}
-              </div>
-            {% endif %}
-            <div class="squiqqle-line"></div>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No posts found for this tag.</p>
-    {% endif %}
-  </section>
+<section class="subpage">
+  <div class="mono"><a href="/tags/">All tags</a>   /   <a href="{{ term.permalink }}rss.xml">RSS ↗</a></div>
+  <h1>#{{ term.name }}</h1>
+  {% for post in paginator.pages %}
+    {% include "post-row.html" %}
+  {% endfor %}
+  <div class="end type">
+    {% if paginator.previous %}<a href="{{ paginator.previous }}">← Previous</a>{% endif %}
+    <span>{{ paginator.current_index }} / {{ paginator.number_pagers }}</span>
+    {% if paginator.next %}<a href="{{ paginator.next }}">Next →</a>{% endif %}
+  </div>
+</section>
 {% endblock %}

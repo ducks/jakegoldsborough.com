@@ -1,5 +1,6 @@
 +++
 title = "Contact"
+description = "Get in touch with Jake Goldsborough by email, on GitHub, or on the Fediverse."
 path = "contact"
 template = "contact.html"
 

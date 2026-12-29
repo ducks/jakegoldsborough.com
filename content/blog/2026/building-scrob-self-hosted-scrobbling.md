@@ -82,7 +82,7 @@ Rate limiting is not currently implemented. Future work.
 
 **Frontend**: Svelte 5 + Vite + TypeScript
 
-**Client**: [Shelltrax](https://jakegoldsborough.com/blog/2025/introducing-shelltrax/) (my terminal music player)
+**Client**: [Shelltrax](@/blog/2025/introducing-shelltrax.md) (my terminal music player)
 
 **Infrastructure**: Systemd services on a VPS, no Docker
 

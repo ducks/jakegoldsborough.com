@@ -1,34 +1,24 @@
 {% component projects_list() %}
 {% set projects_data = load_data(path="data/projects.toml") %}
+{% set show_source = true %}
+<div id="project-index" role="navigation" aria-label="Project categories">
+{% for category in projects_data.categories %}
+<div><a href="#{{ category.name | slugify }}">{{ category.name }} <span class="type">{{ category.projects | length }} ↓</span></a></div>
+{% endfor %}
+</div>
 
 {% for category in projects_data.categories %}
-<h2>{{ category.name }}</h2>
-
-<p>{{ category.description }}</p>
-
+<section class="project-group">
+<div class="heading">
+  <h2 id="{{ category.name | slugify }}">{{ category.name }}</h2>
+  <a href="#project-index">Index ↑</a>
+</div>
+<div class="directory">
 {% for project in category.projects %}
-<h3>{{ project.name }}</h3>
-<p><a href="{{ project.url }}">{{ project.url }}</a></p>
-
-<p>{{ project.description }}</p>
-
-{% if loop.index is odd %}
-  {% if loop.index0 % 4 == 0 %}
-<div class="squiqqle-line"></div>
-  {% else %}
-<div class="squiqqle-line alt1"></div>
-  {% endif %}
-{% else %}
-  {% if loop.index0 % 4 == 2 %}
-<div class="squiqqle-line alt2"></div>
-  {% else %}
-<div class="squiqqle-line alt3"></div>
-  {% endif %}
-{% endif %}
+{% include "project-row.html" %}
+{% endfor %}
+</div>
+</section>
 
 {% endfor %}
-{% endfor %}
-
-<p>All repositories are available on <a href="https://github.com/ducks">GitHub</a>.</p>
-
 {% endcomponent projects_list %}

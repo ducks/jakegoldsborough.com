@@ -69,3 +69,36 @@ python3 scripts/check-site.py
 Use `--index-only` instead of `--all --update` for an offline rebuild
 with existing reports. Commit the imported files in `content/github/`,
 `data/github/` and `data/github.html` with the site.
+
+## Soft Serve theme
+
+Use the licensed kit for a full local preview. From the repository root run
+
+```sh
+python3 scripts/install-manual-fonts.py ~/Downloads/Jake-Gruvbox-Assets.zip
+zola serve --port 1127
+```
+
+Open http://127.0.0.1:1127/ or the address Zola prints. Writing lives at
+`/blog/`. Try a deep missing path to see the diving duck. Zola writes
+`public/404.html` for GitHub Pages. A separate static host must serve that
+file as its 404 response while retaining the original request URL and status.
+
+The installer reads only Vault Alarm Regular, Atkinson Hyperlegible Regular
+and Berkeley Mono Regular into ignored `static/fonts/`. Clean builds use
+system fallbacks only when previewing without the kit.
+
+Production requires all three licensed web fonts. GitHub Pages publishes
+the build artifact directly from Actions. Keep the binaries out of Git,
+including the old `gh-pages` branch. To rotate the Actions secrets after
+installing the kit locally, run from this repository
+
+```sh
+for face in vault-alarm atkinson-hyperlegible berkeley-mono; do
+  key=$(printf '%s' "$face" | tr 'a-z-' 'A-Z_')
+  base64 -w0 "static/fonts/$face-regular.woff2" | gh secret set "${key}_WOFF2"
+done
+```
+
+The installer rejects missing or malformed files before the production
+build. Browsers receive the WOFF2 files from the site's `/fonts/` directory.

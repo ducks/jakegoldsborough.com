@@ -36,7 +36,7 @@ I'm hoping for a blog post. We'll see.
 
 <figure style="text-align: center;">
   <img style="margin-inline: auto;" src="/images/wall-bangers.gif" width="320" height="240" loading="lazy" alt="A Takeshi's Castle contestant runs at a door, hits the solid barrier, and falls backward." />
-  <figcaption>Knock Knock on <em>Takeshi's Castle</em>, better known to me as Wall Bangers on <em>MXC</em>. <a href="https://makeagif.com/gif/takeshis-castle-knock-knock-NyC-I4">GIF source</a>.</figcaption>
+  <figcaption>Knock Knock on <em>Takeshi's Castle</em>, better known to me as Wall Bangers on <em>MXC</em>. <a href="https://makeagif.com/gif/takeshis-castle-knock-knock-NyC-I4" target="_blank" rel="noopener noreferrer">GIF source</a>.</figcaption>
 </figure>
 
 I've spent a lot of this year making things. Terminal tools, Discourse

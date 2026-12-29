@@ -161,7 +161,7 @@ building the previous one?
 
 These questions have been showing up repeatedly in my
 writing, particularly in the articles about Engineering²
-and [Cattle Code](https://jakegoldsborough.com/blog/2026/cattle-code/).
+and [Cattle Code](@/blog/2026/cattle-code.md).
 
 I'm starting to think of the individual software projects
 as opportunities to exercise and refine a larger system

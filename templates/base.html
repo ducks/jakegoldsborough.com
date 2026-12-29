@@ -7,8 +7,6 @@
     <link rel="me" href="https://hachyderm.io/@ducks" />
     <meta name="author" content="Jake Goldsborough">
 
-    <link rel="preload" href="{{ get_url(path='fonts/berkeley-mono/BerkeleyMono-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ get_url(path='fonts/waika/waika-webfont.woff2') }}" as="font" type="font/woff2" crossorigin>
     {% set page_description = page?.description | default(value="A blog about NixOS, self-hosting, Rust projects, and other tech musings. Maybe some meatspace stuff as well.") %}
     <meta name="description" content="{{ page_description }}">
     <meta name="keywords" content="NixOS, Linux, Rust, self-hosting, programming, tech blog, OSS">
@@ -25,56 +23,54 @@
     <meta name="twitter:title" content="{% if page?.title %}{{ page?.title }}{% else %}{{ config.title }}{% endif %}">
     <meta name="twitter:description" content="{{ page_description }}">
 
-    <title>{% if page?.title %}{{ page?.title }} - {% endif %}{{ config.title }}</title>
-
-    <link rel="stylesheet" href="{{ get_url(path='css/style.css', cachebust=true) }}" />
-
-    {# Optional favicon #}
-    <link rel="icon" href="{{ get_url(path='images/favicon.png') }}" />
-  </head>
-  <body>
-    <header>
-      {% block site_name %}
-        <h1><a href="{{ get_url(path='/') }}">{{ config.title }}</a></h1>
-      {% endblock %}
-
-      <input type="checkbox" id="menu-toggle" class="menu-toggle" />
-      <label for="menu-toggle" class="hamburger">
-        <span></span>
-        <span></span>
-        <span></span>
-      </label>
-
-      <nav>
-        <a
-          href="{{ get_url(path='blog') }}"
-          class="{% if 'blog' in current_path %}active{% endif %}"
-        >Blog</a>
-        <a
-          href="{{ get_url(path='resume') }}"
-          class="{% if current_path == '/resume/' or current_path == '/resume' %}active{% endif %}"
-          >Resume</a>
-        <a
-          href="{{ get_url(path='projects') }}"
-          class="{% if 'projects' in current_path %}active{% endif %}"
-          >Projects</a>
-        <a
-          href="{{ get_url(path='contact') }}"
-          class="{% if 'contact' in current_path %}active{% endif %}"
-          >Contact</a>
-      </nav>
-    </header>
-    <main>
-      {% block content %}{% endblock %}
-    </main>
-
-    <footer>
-      <p><a href="{{ get_url(path='rss.xml') }}">Subscribe via RSS</a></p>
-    </footer>
+    <title>{% block title %}{% if page?.title %}{{ page?.title }} - {% endif %}{{ config.title }}{% endblock %}</title>
 
     <script src="/js/main.js"></script>
-    <script src="/js/helpful.js" defer></script>
-    <script data-goatcounter="https://stats.jakegoldsborough.com/count"
+    {% if current_url is defined %}
+      <link rel="canonical" href="{{ current_url }}">
+    {% endif %}
+    <link rel="alternate" type="application/rss+xml" title="Jake Goldsborough" href="/rss.xml">
+    <link rel="icon" href="/duck.svg">
+    {% if load_data(path="static/fonts/installed.txt", format="plain", required=false) %}
+      <link rel="preload" href="/fonts/vault-alarm-regular.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="stylesheet" href="/css/fonts.css">
+    {% endif %}
+    {% for sheet in ["foundation", "jake", "type", "manual", "home", "pages", "contact", "pond", "buttons", "wavy-border", "helpful", "series", "style"] %}
+      <link rel="stylesheet" href="{{ get_url(path='css/' ~ sheet ~ '.css', cachebust=true) }}">
+    {% endfor %}
+  </head>
+  <body>
+  {% set route = current_path | default(value="") %}
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="wrap bar">
+    <a class="wordmark" href="/" aria-label="Jake Goldsborough">{% include "art/wordmark.html" %}</a>
+    <nav aria-label="Main">
+      <a href="/blog/"{% if '/blog/' in route or '/tags/' in route %} aria-current="location"{% endif %}>Blog</a>
+      <a href="/resume/"{% if route == '/resume/' %} aria-current="page"{% endif %}>Resume</a>
+      <a{% if route == "/" %} id="projects"{% endif %} href="/projects/"{% if route == '/projects/' %} aria-current="page"{% endif %}>Projects</a>
+      <a href="/contact/"{% if route == '/contact/' %} aria-current="page"{% endif %}>Contact</a>
+    </nav>
+    <div class="tools">
+      <button id="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg>
+      </button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1" class="{% block layout %}wrap{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap">
+    <a href="https://generalpurpose.design/" target="_blank" rel="noopener noreferrer">General Purpose Design ↗</a>
+    <div class="links">
+      <a{% if route == "/" %} id="outer"{% endif %} href="/outernet/">My Outernet</a>
+      <a href="/standards/">Standards</a>
+      <a href="https://github.com/ducks" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://hachyderm.io/@ducks" target="_blank" rel="noopener noreferrer">Fediverse ↗</a>
+      <a href="/rss.xml">RSS ↗</a>
+    </div>
+  </footer>
+  <script src="/js/helpful.js" defer></script>
+  <script data-goatcounter="https://stats.jakegoldsborough.com/count"
         async src="//stats.jakegoldsborough.com/count.js"></script>
   </body>
 </html>

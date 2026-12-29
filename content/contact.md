@@ -1,20 +1,12 @@
 +++
 title = "Contact"
 path = "contact"
+template = "contact.html"
+
+[extra]
+email = "site@jakegoldsborough.com"
+github = "https://github.com/ducks"
+fediverse = "https://hachyderm.io/@ducks"
+gnarly = "https://gnarlyvoid.com/"
+coffee = "https://hotbrown.coffee/"
 +++
-
-### email
-
-[site@jakegoldsborough.com](mailto:site@jakegoldsborough.com)
-
-### github
-
-[ducks](https://github.com/ducks)
-
-### fediverse
-
-<a rel="me" href="https://hachyderm.io/@ducks">ducks</a>
-
-### meatspace
-
-[GnarlyVoid](https://gnarlyvoid.com)

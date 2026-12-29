@@ -1,0 +1,55 @@
+<article class="document">
+  <div class="lead article-lead">
+    <div>
+      <div class="mono"><a href="/blog/">Writing</a>   /   <a href="/blog/{{ page.date | date(format='%Y') }}/">{{ page.date | date(format="%Y") }}</a></div>
+      <h1>{{ page.title }}</h1>
+      <div class="type">Jake Goldsborough · <time datetime="{{ page.date }}">{{ page.date | date(format="%d %b %Y") }}</time> · {{ page.reading_time }} min read</div>
+      {{ <post_tags post={page} /> }}
+    </div>
+    {{ <article_figure post={page} /> }}
+  </div>
+  <div class="paper">
+    {% if page.toc %}
+      <aside class="index">
+        <h2>In this article</h2>
+        {% for heading in page.toc %}
+          <a href="#{{ heading.id }}"><span class="type">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>{{ heading.title }}</a>
+        {% endfor %}
+      </aside>
+    {% endif %}
+    <div class="reading">
+      {% if page.extra.advent %}
+        <div class="advent-navigation">
+          <p>Advent of Jake · Day {{ page.extra.advent.day }} of 24</p>
+          <a class="button" href="/blog/{{ page.extra.advent.year }}/advent-calendar/">View calendar <span aria-hidden="true">→</span></a>
+        </div>
+      {% endif %}
+      {{ <navigation page={page} /> }}
+      <div class="prose">{{ page.content | safe }}</div>
+      {{ <widget page={page} /> }}
+      {% if page.taxonomies.tags %}
+        {% set_global related = [] %}
+        {% set tags = get_taxonomy(kind="tags") %}
+        {% for tag in tags.items %}
+          {% if tag.name in page.taxonomies.tags %}
+            {% for candidate in tag.pages %}
+              {% if candidate.permalink != page.permalink %}
+                {% set_global related = [...related, candidate] %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+        {% if related %}
+          <section class="related-posts">
+            <h2>Related posts</h2>
+            {% set matches = related | unique(attribute="permalink") %}
+            {% for post in matches[:5] %}
+              {% include "post-row.html" %}
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endif %}
+      <div class="end type"><a href="/blog/">← All writing</a><a href="/rss.xml">Subscribe via RSS ↗</a></div>
+    </div>
+  </div>
+</article>

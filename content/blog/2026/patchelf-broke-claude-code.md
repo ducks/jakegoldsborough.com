@@ -10,7 +10,7 @@ taxonomies:
     - tools
 ---
 
-A couple weeks ago I wrote about [running Claude Code on NixOS](https://jakegoldsborough.com/blog/2026/running-claude-code-on-nixos/) with a 133-line `shell.nix` that patchelf-modifies the binary on install. It worked great until last week, when Claude Code's auto-updater dropped version 2.1.143 into `~/.local/share/claude/versions/` and `claude --version` started segfaulting before printing anything.
+A couple weeks ago I wrote about [running Claude Code on NixOS](@/blog/2026/running-claude-code-on-nixos.md) with a 133-line `shell.nix` that patchelf-modifies the binary on install. It worked great until last week, when Claude Code's auto-updater dropped version 2.1.143 into `~/.local/share/claude/versions/` and `claude --version` started segfaulting before printing anything.
 
 What follows is the debugging story. I went down three wrong paths before finding the real cause, and the right fix turned out to have two more gotchas hiding inside it. The patchelf approach is dead. Here's why.
 

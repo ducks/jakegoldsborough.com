@@ -35,8 +35,6 @@ I reread that post. Apparently my contribution was scope management.
 
 Anyway, here's how the rest of the year went.
 
----
-
 ## Open Source and Engineering
 
 In April I started [rewriting Claude Code in Rust](/blog/2026/rewriting-claude-code-in-rust-with-claude/)
@@ -57,8 +55,6 @@ your shell inside the container that kept restarting.
 
 Then I gave claux a turn. One of its [first repairs](/blog/2026/evaluating-infrastructure-agents-in-running-systems/)
 worked right up until I restarted the service.
-
----
 
 ## Coffee
 
@@ -87,8 +83,6 @@ I've wanted to be a designer for years. I usually got as far as
 
 In that conversation I'm the coffee roaster.
 
----
-
 ## Writing, Blogging, and Metrics
 
 In [May](/blog/2026/blog-stats-six-numbers/) I went digging through
@@ -107,8 +101,6 @@ running Conway's Game of Life in n8n and shared it internally. I'd
 stopped time at generation 792 waiting for somebody to be born.
 
 Everybody was dead.
-
----
 
 ## Highlights
 
@@ -150,8 +142,6 @@ The version number he picked as an example?
 
 That's today.
 
----
-
 ## Travel and Work
 
 I took the train from Madrid to Seville, walked an hour to a coffee
@@ -174,8 +164,6 @@ I'd spent a week in Prague last year. This year I started
 two weeks in Spain, getting back to Prague felt like coming home.
 I had a burger at the hotel and called it a night.
 
----
-
 ## Creative Work Beyond Code
 
 I like Angine de Poitrine enough that I did all three of these things.
@@ -194,8 +182,6 @@ off the frame and held it in my hand.
 At which point I could have made a smaller piece of nori.
 
 I made bigger eggs.
-
----
 
 ## The Shape of Things Going Forward
 
@@ -238,8 +224,6 @@ to do again is how I learned to do my job in the first place.
 
 When I come back and read this in five years I'd really like to
 know how we answered that one.
-
----
 
 ## So, was it worth it?
 

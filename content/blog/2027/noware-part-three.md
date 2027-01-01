@@ -100,8 +100,9 @@ what happened to the time it took me to start the containers. I've
 spent a couple of blog posts going to considerable trouble to include
 that number and as soon as I get a number I like I've left it out.
 
-It took .93 seconds to start them and another .45 seconds to shut them
-down and check that they were gone.
+It took .93 seconds to start them, 1.31 seconds to run all 1,000 copies
+of Noware and another .45 seconds to shut them down and check that
+they were gone.
 
 2.69 seconds.
 

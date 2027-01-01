@@ -49,6 +49,29 @@ push to `main`. There is no staging environment — merging to `main` deploys.
 - Other top-level pages (`content/contact.md`, `content/request-an-article.md`,
   etc.) are simple standalone Markdown pages using the default page template.
 
+### Article intro diagrams
+
+When drafting a blog post, include a custom intro diagram unless Jake asks
+to skip it. Pick a concrete detail from the article that still reads at
+thumbnail size. Use the existing dotted grid, simple geometry and orange
+callout. See `static/headers/light/zoned-01.svg` and its dark counterpart.
+
+- Give each diagram a unique asset name. For a series use a shared group
+  and numbered assets, e.g. `zoned` and `zoned-01`.
+- Add matching transparent SVGs under `static/headers/light/` and
+  `static/headers/dark/` at 1200 × 964 with `viewBox="0 0 300 241"`.
+  Include an accessible title and export matching PNGs with
+  `rsvg-convert input.svg -o output.png`.
+- Add the entry to `data/headers.json` in reverse chronological order.
+  Match the post title, date (e.g. `Jan 01, 2027`) and full production URL.
+  Include the group, asset, meaningful alt text and all four file paths
+  relative to `static/headers/`.
+- The `article_figure` component places the diagram beside the title and
+  in post listings. Avoid duplicating it in the Markdown body. Run
+  `zola build` and `python3 scripts/check-site.py`, then inspect both themes
+  at article and thumbnail sizes. Include the assets and registry change
+  with the post on its feature branch.
+
 ### Blog series
 
 To add a post to a series, add one field to its YAML frontmatter:

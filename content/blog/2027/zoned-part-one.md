@@ -1,6 +1,6 @@
 ---
 title: "Zoned, Part 1: TOML? More like TownL"
-date: 2027-01-01
+date: 2027-01-02
 description: "I have a town with 109 vacant homes and 14 households with nowhere to live. I fixed the housing problem and now I have 122 vacant homes."
 taxonomies:
   tags:
@@ -82,6 +82,8 @@ I put that in there.
 Seven years later we get twelve cottages and I can start putting people
 in them.
 
+[![The 1897 survey, zoomed in on twelve Mill Cottages beside Station Row and the railway.](/images/2027/zoned/placeville-1897.png)](/images/2027/zoned/placeville-1897.png)
+
 The simulation runs a year at a time. I can tell it when to lay a street,
 open a business or tear down a building. I can also give it a handful of
 people I'd like to be able to follow around town. Most of the people in
@@ -102,6 +104,8 @@ homes = true
 ```
 
 I particularly like `homes = true`.
+
+[![The 1950 survey shows Garden Terrace filling ten blocks in the southeast corner of Placeville.](/images/2027/zoned/placeville-1950.png)](/images/2027/zoned/placeville-1950.png)
 
 Zoned divides the district into blocks, lays out the lots and puts homes
 on them. Each one gets an ID. The IDs are a little unwieldy but they
@@ -140,6 +144,8 @@ she got a job there and that's how long it takes to walk there from
 her house along the streets in Placeville.
 
 It takes her exactly as long to get a cup of coffee.
+
+[![Margaret Holloway selected in the 1975 atlas, with her 631-second walk from Garden Terrace to Mainline Coffee.](/images/2027/zoned/placeville-1975.png)](/images/2027/zoned/placeville-1975.png)
 
 ![Placeville in 2026 at the same scale as the 1890 survey, with Garden Terrace in the southeast](/images/2027/zoned/placeville-2026.svg)
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import re
 import sys
+from urllib.parse import urlsplit
 
 
 class Page(HTMLParser):
@@ -12,12 +13,16 @@ class Page(HTMLParser):
         super().__init__()
         self.html = path.read_text(encoding="utf-8")
         self.links = []
+        self.meta = {}
         self.text = []
         self.feed(self.html)
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
             self.links.append(dict(attrs))
+        elif tag == "meta":
+            attrs = dict(attrs)
+            self.meta[attrs.get("property") or attrs.get("name")] = attrs.get("content")
 
     def handle_data(self, data):
         self.text.append(data)
@@ -26,6 +31,21 @@ class Page(HTMLParser):
 def require(condition, message):
     if not condition:
         raise SystemExit(f"Site check failed: {message}")
+
+
+def check_social_image(page, path, height, alt=None):
+    require((root / path).is_file(), f"missing social image: {path}")
+    image = page.meta.get("og:image", "")
+    url = urlsplit(image)
+    require(url.scheme in ("http", "https") and url.netloc and url.path == "/" + path,
+            f"expected an absolute URL for {path}, got {image}")
+    require(page.meta.get("twitter:image") == image, f"incorrect Twitter image for {path}")
+    require(page.meta.get("og:image:type") == "image/png"
+            and page.meta.get("og:image:width") == "1200"
+            and page.meta.get("og:image:height") == str(height), f"incorrect image metadata for {path}")
+    description = page.meta.get("og:image:alt")
+    require(description and description == page.meta.get("twitter:image:alt")
+            and (alt is None or description == alt), f"incorrect social image alt text for {path}")
 
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public")
@@ -58,14 +78,17 @@ lost = Page(root / "404.html")
 require("Fig. 404 — Search in progress" in "".join(lost.text), "Missing duck caption")
 require("Page not found. I checked under here, too." in "".join(lost.text), "Missing 404 copy")
 neural = Page(root / "blog/2026/can-you-prove-you-fixed-a-neural-network/index.html")
+for page in (home, blog, resume, lost):
+    check_social_image(page, "images/duck-social.png", 630)
 headers = json.loads((Path(__file__).resolve().parents[1] / "data/headers.json").read_text())
 for header in headers:
     route = header["url"].removeprefix("https://jakegoldsborough.com/").rstrip("/")
-    article = (root / route / "index.html").read_text()
+    article = Page(root / route / "index.html")
+    check_social_image(article, "headers/" + header["light_png"], 964, header["alt"])
     for theme in ("light", "dark"):
         src = "headers/" + header[f"{theme}_svg"]
         require((root / src).is_file(), f"missing {src}")
-        require(f'src="/{src}"' in article and f'src="/{src}"' in blog.html,
+        require(f'src="/{src}"' in article.html and f'src="/{src}"' in blog.html,
                 f"incorrect {theme} diagram for {route}")
 require(any(link.get("href") == "#rewrite-it-in-rattle" for link in neural.links)
         and 'id="rewrite-it-in-rattle"' in neural.html, "Missing article contents link")

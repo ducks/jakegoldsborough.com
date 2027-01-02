@@ -1,18 +1,37 @@
-{% component article_figure(post) %}
-  {% set headers = load_data(path="data/headers.json") %}
-  {# Use the production origin even during local previews. #}
-  {% set url = "https://jakegoldsborough.com" ~ post.path %}
-  {% set date = post.date | date(format="%b %d, %Y") %}
+{% component article_figure(post, social=false) %}
   {% set art = false %}
-  {% for header in headers %}
-    {% if header.url == url or header.url ~ "/" == url or header.url == url ~ "/" %}
-      {% set_global art = header %}
-      {% break %}
-    {% elif header.title == post.title and header.date == date %}
-      {% set_global art = header %}
+  {% if post and post.date %}
+    {% set headers = load_data(path="data/headers.json") %}
+    {# Use the production origin even during local previews. #}
+    {% set url = "https://jakegoldsborough.com" ~ post.path %}
+    {% set date = post.date | date(format="%b %d, %Y") %}
+    {% for header in headers %}
+      {% if header.url == url or header.url ~ "/" == url or header.url == url ~ "/" %}
+        {% set_global art = header %}
+        {% break %}
+      {% elif header.title == post.title and header.date == date %}
+        {% set_global art = header %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if social %}
+    {% if art %}
+      {% set image = get_url(path="headers/" ~ art.light_png) %}
+      {% set height = 964 %}
+      {% set alt = art.alt %}
+    {% else %}
+      {% set image = get_url(path="images/duck-social.png") %}
+      {% set height = 630 %}
+      {% set alt = "Jake Goldsborough’s duck logo with two black eyes and an orange bill on cream paper." %}
     {% endif %}
-  {% endfor %}
-  {% if art %}
+    <meta property="og:image" content="{{ image }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="{{ height }}">
+    <meta property="og:image:alt" content="{{ alt }}">
+    <meta name="twitter:image" content="{{ image }}">
+    <meta name="twitter:image:alt" content="{{ alt }}">
+  {% elif art %}
     <div class="article-figure">
       <img class="day" src="/headers/{{ art.light_svg }}" width="1200" height="964" alt="{{ art.alt }}" loading="lazy">
       <img class="night" src="/headers/{{ art.dark_svg }}" width="1200" height="964" alt="{{ art.alt }}" loading="lazy">
